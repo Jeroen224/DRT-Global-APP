@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#1a3a8f" />
+<title>DRT Racing</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --blue-dark:   #0d2b7a;
+  --blue-main:   #1a3a8f;
+  --blue-mid:    #1e4db7;
+  --blue-light:  #2563eb;
+  --blue-soft:   #dbeafe;
+  --yellow-main: #f5c800;
+  --yellow-dark: #d4a800;
+  --yellow-light:#fef9c3;
+  --white:       #ffffff;
+  --grey-bg:     #f4f6fb;
+  --grey-border: #d1d5db;
+  --grey-text:   #6b7280;
+  --dark-text:   #111827;
+  --success:     #16a34a;
+  --danger:      #dc2626;
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   22px;
+  --shadow:      0 4px 20px rgba(26,58,143,0.13);
+  --shadow-card: 0 2px 10px rgba(26,58,143,0.10);
+  --font:        'Segoe UI', 'Inter', Arial, sans-serif;
+  --transition:  0.2s ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  background: #2a2a4a;
+  color: var(--dark-text);
+  overflow: hidden;
+}
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--grey-bg);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,0.4);
+}
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  animation: fadeIn 0.25s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.splash-logo-wrap {
+  background: linear-gradient(160deg, var(--blue-dark) 0%, var(--blue-main) 55%, var(--blue-mid) 100%);
+  padding: 40px 24px 30px;
+  display: flex; flex-direction: column; align-items: center;
+  flex-shrink: 0; position: relative;
+}
+.splash-logo-img {
+  width: 150px; height: 150px; object-fit: contain;
+  border-radius: 50%; background: white; padding: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35); margin-bottom: 14px;
+  border: 4px solid var(--yellow-main);
+}
+.splash-logo-placeholder {
+  width: 150px; height: 150px; border-radius: 50%;
+  background: var(--yellow-main);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35); margin-bottom: 14px;
+  border: 4px solid rgba(255,255,255,0.3);
+}
+.splash-logo-placeholder span:first-child { font-size:40px;font-weight:900;color:var(--blue-dark);line-height:1; }
+.splash-logo-placeholder span:last-child  { font-size:13px;font-weight:700;color:var(--blue-dark); }
+.splash-app-name { font-size:26px;font-weight:900;color:var(--white);letter-spacing:0.5px;text-align:center; }
+.splash-app-name span { color: var(--yellow-main); }
+.splash-tagline  { font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px;text-align:center; }
+.app-header {
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue-main) 60%, var(--blue-mid));
+  padding: 12px 16px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(13,43,122,0.3); flex-shrink: 0; min-height: 62px;
+}
+.header-left { display:flex; align-items:center; gap:10px; }
+.back-btn {
+  background: rgba(255,255,255,0.15); border: none; border-radius: 50%;
+  width:38px; height:38px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--white); font-size:20px; transition:background var(--transition); flex-shrink:0;
+}
+.back-btn:active { background: rgba(255,255,255,0.3); }
+.header-title    { color:var(--white);font-size:17px;font-weight:700;letter-spacing:0.3px; }
+.header-subtitle { color:var(--yellow-main);font-size:12px;font-weight:500;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.header-right    { display:flex; align-items:center; gap:8px; }
+.logo-mini {
+  height:34px; width:34px; object-fit:contain; border-radius:50%;
+  background:white; padding:2px; border:2px solid var(--yellow-main);
+}
+.lang-selector {
+  display:flex; align-items:center;
+  background:rgba(255,255,255,0.15); border-radius:20px; padding:3px; flex-shrink:0;
+}
+.lang-btn {
+  background:none; border:none; color:rgba(255,255,255,0.7);
+  font-size:11px; font-weight:700; padding:5px 8px; border-radius:16px;
+  cursor:pointer; transition:all var(--transition);
+  -webkit-tap-highlight-color:transparent; letter-spacing:0.3px;
+}
+.lang-btn.active { background:var(--yellow-main); color:var(--blue-dark); }
+.lang-btn:not(.active):active { background:rgba(255,255,255,0.2); }
+.step-indicator {
+  display:flex; justify-content:center; gap:8px;
+  padding:12px 0 10px; background:var(--white);
+  border-bottom:1px solid var(--grey-border); flex-shrink:0;
+}
+.step-dot {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--grey-border); transition:all 0.3s;
+}
+.step-dot.active { background:var(--blue-main); transform:scale(1.3); }
+.step-dot.done   { background:var(--yellow-main); }
+.screen-body {
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:20px 18px 100px;
+}
+.screen-body::-webkit-scrollbar { width:0; }
+.bottom-actions {
+  padding:14px 18px 20px; background:var(--white);
+  border-top:1px solid var(--grey-border); flex-shrink:0; display:flex; gap:10px;
+}
+.btn {
+  border:none; border-radius:var(--radius-md); padding:15px 22px;
+  font-size:16px; font-weight:700; cursor:pointer; transition:all var(--transition);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  letter-spacing:0.3px; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  font-family:var(--font);
+}
+.btn:active { transform:scale(0.97); }
+.btn-primary { background:var(--blue-main);color:var(--white);flex:1;box-shadow:0 4px 14px rgba(26,58,143,0.35); }
+.btn-primary:active { background:var(--blue-dark); }
+.btn-accent  { background:var(--yellow-main);color:var(--blue-dark);flex:1;box-shadow:0 4px 14px rgba(245,200,0,0.35); }
+.btn-accent:active { background:var(--yellow-dark); }
+.btn-outline { background:transparent;color:var(--blue-main);border:2px solid var(--blue-main); }
+.btn-outline:active { background:var(--blue-soft); }
+.btn-danger  { background:var(--danger);color:var(--white); }
+.btn-grey    { background:var(--grey-bg);color:var(--dark-text);border:2px solid var(--grey-border); }
+.btn-sm      { padding:10px 16px;font-size:14px;border-radius:var(--radius-sm);min-height:auto; }
+.btn:disabled { opacity:0.45;cursor:not-allowed;transform:none;box-shadow:none; }
+.form-group  { margin-bottom:18px; }
+.form-label  {
+  display:block; font-size:13px; font-weight:700; color:var(--blue-main);
+  margin-bottom:6px; text-transform:uppercase; letter-spacing:0.6px;
+}
+.form-label .required { color:var(--yellow-dark); margin-left:2px; }
+.req-star { color:var(--yellow-dark); margin-left:2px; }
+.form-control, .form-input {
+  width:100%; padding:14px 16px;
+  border:2px solid var(--grey-border); border-radius:var(--radius-md);
+  font-size:16px; font-family:var(--font); color:var(--dark-text);
+  background:var(--white); transition:border-color var(--transition),box-shadow var(--transition);
+  -webkit-appearance:none; appearance:none; outline:none;
+}
+.form-control:focus, .form-input:focus {
+  border-color:var(--blue-light); box-shadow:0 0 0 3px rgba(37,99,235,0.15);
+}
+.form-control.error, .form-input.error { border-color:var(--danger); }
+.form-control::placeholder, .form-input::placeholder { color:#aab0bc; }
+select.form-control, select.form-input {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231a3a8f' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 14px center;
+  padding-right:44px; cursor:pointer;
+}
+.error-msg, .field-error {
+  color:var(--danger); font-size:12px; margin-top:4px; display:none;
+}
+.error-msg.show, .field-error.show { display:block; }
+.autocomplete-wrap { position:relative; }
+.autocomplete-list {
+  position:absolute; top:calc(100% + 4px); left:0; right:0;
+  background:var(--white); border:2px solid var(--blue-light);
+  border-radius:var(--radius-md); z-index:100; max-height:180px;
+  overflow-y:auto; box-shadow:var(--shadow); display:none;
+}
+.autocomplete-list.show { display:block; }
+.autocomplete-item {
+  padding:13px 16px; font-size:15px; cursor:pointer;
+  border-bottom:1px solid var(--grey-border); transition:background var(--transition);
+}
+.autocomplete-item:last-child { border-bottom:none; }
+.autocomplete-item:active,.autocomplete-item:hover { background:var(--blue-soft); }
+.info-badge {
+  background:var(--blue-soft); border:1.5px solid var(--blue-light);
+  border-radius:var(--radius-md); padding:12px 14px; margin-bottom:20px;
+  font-size:13px; color:var(--blue-dark); font-weight:500; line-height:1.5;
+}
+.mechanic-item {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--white); border:2px solid var(--grey-border);
+  border-radius:var(--radius-md); padding:14px 16px;
+  cursor:pointer; margin-bottom:8px; transition:all 0.2s;
+  box-shadow:var(--shadow-card);
+}
+.mechanic-item:active { transform:scale(0.98); }
+.mechanic-item.selected { border-color:var(--blue-main); background:var(--blue-soft); box-shadow:0 0 0 3px rgba(26,58,143,0.18); }
+.mechanic-name { display:flex; align-items:center; gap:12px; }
+.avatar {
+  width:42px; height:42px; border-radius:50%; background:var(--blue-main); color:white;
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; flex-shrink:0;
+}
+.mechanic-item.selected .avatar { background:var(--yellow-main); color:var(--blue-dark); }
+.mechanic-name span { font-weight:700; font-size:15px; }
+.selected-check { color:var(--blue-main); font-size:18px; opacity:0; transition:opacity 0.2s; }
+.mechanic-item.selected .selected-check { opacity:1; }
+.delete-mech-btn {
+  background:none; border:none; color:var(--danger); font-size:16px;
+  width:32px; height:32px; border-radius:50%; cursor:pointer;
+  display:none; align-items:center; justify-content:center; transition:background 0.2s;
+}
+.delete-mech-btn:active { background:rgba(220,38,38,0.1); }
+.add-mechanic-panel {
+  background:var(--white); border:2px solid var(--grey-border);
+  border-radius:var(--radius-md); padding:16px; margin-bottom:12px; display:none;
+}
+.add-mechanic-panel.open { display:block; }
+.section-title-mech {
+  font-size:14px; font-weight:700; color:var(--blue-main);
+  text-transform:uppercase; letter-spacing:0.8px; margin-bottom:12px;
+}
+.empty-state { text-align:center; padding:32px 16px; }
+.empty-icon  { font-size:48px; margin-bottom:8px; }
+.empty-state p { color:var(--grey-text); font-size:14px; }
+.choice-screen-body {
+  flex:1; overflow-y:auto; padding:28px 20px;
+  display:flex; flex-direction:column; justify-content:center; gap:18px;
+}
+.choice-btn {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; padding:30px 20px; border:none; border-radius:var(--radius-lg);
+  cursor:pointer; transition:all 0.2s; -webkit-tap-highlight-color:transparent;
+  font-family:var(--font); touch-action:manipulation; box-shadow:var(--shadow);
+}
+.choice-btn:active { transform:scale(0.97); }
+.choice-btn.setup { background:linear-gradient(135deg,var(--blue-dark),var(--blue-main)); color:var(--white); }
+.choice-btn.setup:active { background:var(--blue-dark); }
+.choice-btn.tires { background:linear-gradient(135deg,var(--yellow-dark),var(--yellow-main)); color:var(--blue-dark); }
+.choice-btn.tires:active { background:var(--yellow-dark); }
+.choice-icon { font-size:48px; line-height:1; }
+.choice-title { font-size:22px; font-weight:900; letter-spacing:0.3px; }
+.choice-sub   { font-size:13px; opacity:0.75; font-weight:500; }
+.tab-bar {
+  display:flex; background:var(--white);
+  border-bottom:2px solid var(--grey-border); flex-shrink:0;
+}
+.tab-btn {
+  flex:1; padding:14px 8px; font-size:14px; font-weight:700;
+  color:var(--grey-text); background:none; border:none;
+  border-bottom:3px solid transparent; cursor:pointer;
+  transition:all var(--transition); display:flex; align-items:center;
+  justify-content:center; gap:6px; font-family:var(--font);
+  -webkit-tap-highlight-color:transparent;
+}
+.tab-btn:first-child { border-right:1px solid var(--grey-border); }
+.tab-btn.active { color:var(--blue-main); border-bottom-color:var(--blue-main); }
+.tab-badge {
+  background:var(--yellow-main); color:var(--blue-dark);
+  border-radius:10px; padding:1px 7px; font-size:11px;
+}
+.session-chip {
+  background:var(--blue-main); color:var(--white);
+  padding:10px 14px; display:flex; align-items:center;
+  gap:8px; flex-wrap:wrap; font-size:13px; cursor:pointer;
+  flex-shrink:0; transition:background var(--transition);
+}
+.session-chip:active { background:var(--blue-dark); }
+.chip-label { color:rgba(255,255,255,0.6); font-size:11px; margin-right:2px; }
+.chip-edit  { margin-left:auto; opacity:0.7; font-size:14px; }
+.session-chip-label { color:rgba(255,255,255,0.65); font-size:11px; font-weight:600; }
+.session-chip-val   { font-weight:700; font-size:13px; }
+.session-chip-sep   { color:rgba(255,255,255,0.3); }
+.toggle-group { display:flex; gap:8px; flex-wrap:wrap; }
+.toggle-option {
+  flex:1; padding:12px 8px; border:2px solid var(--grey-border);
+  border-radius:var(--radius-md); background:var(--white); font-size:14px;
+  font-weight:700; cursor:pointer; text-align:center; transition:all 0.2s;
+  font-family:var(--font); -webkit-tap-highlight-color:transparent;
+}
+.toggle-option.active { background:var(--blue-soft); border-color:var(--blue-main); color:var(--blue-main); }
+.toggle-option.wet.active { background:#e0f2fe; border-color:#0284c7; color:#0284c7; }
+.toggle-option.grid-opt.active { background:#fef9c3; border-color:var(--yellow-dark); color:var(--yellow-dark); }
+.pressure-grid-4 {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 10px;
+}
+.pressure-grid-1 { display:grid; grid-template-columns:1fr; gap:10px; margin:6px 0 10px; }
+.pressure-cell {
+  background:var(--blue-soft); border:2px solid var(--blue-light);
+  border-radius:var(--radius-md); padding:12px; display:flex;
+  flex-direction:column; align-items:center; gap:4px;
+}
+.pressure-cell input {
+  width:100%; text-align:center; font-size:22px; font-weight:800;
+  border:none; background:transparent; outline:none;
+  font-family:var(--font); color:var(--blue-main); padding:4px 0;
+}
+.cell-label { font-size:11px; font-weight:700; display:flex; align-items:center; gap:4px; color:var(--blue-main); }
+.cell-unit  { font-size:11px; color:var(--grey-text); font-weight:600; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--blue-main); display:inline-block; }
+.kart-axis-labels { display:flex; justify-content:space-between; }
+.kart-axis-label  { font-size:11px; color:var(--grey-text); font-weight:600; }
+.export-bar {
+  background:var(--yellow-light); border:2px solid var(--yellow-main);
+  border-radius:var(--radius-md); padding:12px 14px;
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;
+}
+.export-info  { font-size:13px; color:var(--blue-dark); font-weight:600; }
+.export-count { font-size:22px; font-weight:900; color:var(--blue-main); }
+.log-list { display:flex; flex-direction:column; gap:10px; }
+.log-item {
+  background:var(--white); border:1.5px solid var(--grey-border);
+  border-radius:var(--radius-md); overflow:hidden; box-shadow:var(--shadow-card);
+}
+.log-item-header {
+  background:linear-gradient(90deg,var(--blue-dark),var(--blue-main));
+  padding:10px 14px; display:flex; align-items:center; justify-content:space-between;
+}
+.log-item-title { color:var(--yellow-main); font-weight:800; font-size:14px; }
+.log-item-sub   { color:rgba(255,255,255,0.75); font-size:11px; margin-top:1px; }
+.log-item-body  { padding:12px 14px; }
+.log-grid-tp    { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:8px; }
+.log-field      { background:var(--grey-bg); border-radius:var(--radius-sm); padding:8px 10px; }
+.lf-label       { font-size:10px; color:var(--grey-text); font-weight:700; text-transform:uppercase; letter-spacing:0.4px; }
+.lf-val         { font-size:14px; font-weight:700; color:var(--dark-text); margin-top:2px; }
+.log-field.full { grid-column:1/-1; }
+.log-item-actions { display:flex; gap:8px; padding:0 14px 12px; }
+.card-section {
+  background:var(--white); border:1.5px solid var(--grey-border);
+  border-radius:var(--radius-md); padding:14px; margin:0 14px 12px;
+  box-shadow:var(--shadow-card);
+}
+.card-section-title {
+  font-size:13px; font-weight:800; color:var(--blue-main);
+  text-transform:uppercase; letter-spacing:0.7px;
+  margin-bottom:14px; display:flex; align-items:center; gap:6px;
+}
+.pill-toggle { display:flex; flex-wrap:wrap; gap:6px; }
+.pill-btn {
+  padding:8px 14px; border:2px solid var(--grey-border);
+  border-radius:var(--radius-lg); background:var(--white);
+  font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s;
+  font-family:var(--font); -webkit-tap-highlight-color:transparent;
+  color:var(--dark-text);
+}
+.pill-btn.active { background:var(--blue-main); border-color:var(--blue-main); color:var(--white); }
+.pill-btn:active { transform:scale(0.95); }
+.conditional-field { display:none; margin-top:8px; }
+.conditional-field.show { display:block; }
+.setup-log-list { padding:0 14px 20px; }
+.log-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px 8px; gap:8px; flex-wrap:wrap;
+}
+.log-count-badge {
+  background:var(--blue-soft); border:1.5px solid var(--blue-light);
+  border-radius:20px; padding:5px 12px; font-size:13px; font-weight:700; color:var(--blue-dark);
+}
+.log-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-export {
+  background:var(--blue-main); color:white; padding:7px 14px;
+  border:none; border-radius:var(--radius-sm); font-size:13px; font-weight:700;
+  cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:5px; transition:all 0.2s;
+}
+.btn-export:active { background:var(--blue-dark); }
+.btn-clear-all {
+  background:white; color:var(--danger); border:2px solid var(--danger);
+  padding:7px 14px; border-radius:var(--radius-sm); font-size:13px; font-weight:700;
+  cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:5px; transition:all 0.2s;
+}
+.btn-clear-all:active { background:rgba(220,38,38,0.08); }
+.log-entry-card {
+  background:white; border:1.5px solid var(--grey-border);
+  border-radius:var(--radius-md); margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow-card);
+}
+.log-entry-header {
+  background:linear-gradient(90deg,var(--blue-dark),var(--blue-main));
+  padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.log-entry-meta    { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.log-entry-driver  { color:var(--yellow-main); font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.log-entry-info    { color:rgba(255,255,255,0.75); font-size:11px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.log-entry-actions { display:flex; gap:6px; flex-shrink:0; }
+.log-action-btn {
+  background:rgba(255,255,255,0.15); border:none; color:white;
+  width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center; transition:background 0.2s;
+}
+.log-action-btn:active { background:rgba(255,255,255,0.35); }
+.log-action-btn.delete-btn:active { background:rgba(220,38,38,0.5); }
+.log-entry-body    { padding:12px 14px; }
+.log-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+.log-field-label { font-size:10px; color:var(--grey-text); font-weight:700; text-transform:uppercase; letter-spacing:0.4px; }
+.log-field-value { font-size:13px; font-weight:700; color:var(--dark-text); margin-top:1px; }
+.setup-empty-state { text-align:center; padding:40px 20px; }
+.empty-state-icon  { font-size:52px; margin-bottom:10px; }
+.empty-state-title { font-size:16px; font-weight:700; color:var(--dark-text); margin-bottom:4px; }
+.empty-state-sub   { font-size:13px; color:var(--grey-text); }
+.log-field-full    { grid-column:1/-1; }
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.55);
+  display:none; align-items:center; justify-content:center;
+  z-index:1000; padding:20px;
+}
+.modal-overlay.show, .modal-overlay.open { display:flex; }
+.modal-box, .modal {
+  background:var(--white); border-radius:var(--radius-lg);
+  padding:24px 22px; width:100%; max-width:380px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  animation:modalIn 0.2s ease;
+}
+@keyframes modalIn { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+.modal-title   { font-size:18px; font-weight:800; margin-bottom:12px; color:var(--dark-text); }
+.modal-body    { font-size:14px; color:var(--grey-text); line-height:1.6; margin-bottom:20px; }
+.modal-actions { display:flex; gap:10px; }
+.edit-form-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  max-height:60vh; overflow-y:auto; padding:4px 2px;
+}
+.edit-form-grid .form-group.full { grid-column:1/-1; }
+.edit-section       { margin-bottom:16px; }
+.edit-section-title { font-size:13px; font-weight:800; color:var(--blue-main); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px; }
+.toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--dark-text); color:white; padding:12px 20px; border-radius:var(--radius-lg);
+  font-size:14px; font-weight:600; white-space:nowrap; opacity:0;
+  transition:all 0.3s ease; z-index:2000; pointer-events:none; max-width:90vw;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.success { background:var(--success); }
+.toast.error_t { background:var(--danger); }
+.toast.info    { background:var(--blue-main); }
+.toast.warning { background:#d97706; }
+.section-title {
+  font-size:14px; font-weight:800; color:var(--blue-main);
+  text-transform:uppercase; letter-spacing:0.8px;
+  margin-bottom:10px; margin-top:4px; padding-top:4px;
+}
+.bottom-action {
+  padding:14px 16px 20px; background:var(--grey-bg);
+  border-top:1px solid var(--grey-border);
+  position:sticky; bottom:0; z-index:50; flex-shrink:0;
+}
+.tab-pane { display:none; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:100px; }
+.tab-pane.active { display:block; }
+@media (max-height:700px) {
+  .splash-logo-img,.splash-logo-placeholder { width:110px; height:110px; }
+  .splash-logo-wrap { padding:24px 24px 20px; }
+  .splash-app-name  { font-size:22px; }
+}
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--grey-border); border-radius:4px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SCREEN 1 — MECHANIC -->
+<div id="screen1" class="screen active">
+  <div class="splash-logo-wrap">
+    <div style="position:absolute;top:14px;right:14px;">
+      <div class="lang-selector" id="langBar1">
+        <button class="lang-btn active" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('nl')">NL</button>
+        <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      </div>
+    </div>
+    <img id="logoImg1" class="splash-logo-img" src="logo.png" alt="DRT Racing"
+         onerror="this.style.display='none';document.getElementById('logoPlaceholder1').style.display='flex';" />
+    <div id="logoPlaceholder1" class="splash-logo-placeholder" style="display:none;">
+      <span>DRT</span><span>Racing</span>
+    </div>
+    <div class="splash-app-name">DRT <span id="splashTitle">Racing</span></div>
+    <div class="splash-tagline" id="splashTagline">Professional Kart Racing — Data Logger</div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="screen-body">
+    <div class="section-title-mech" id="s1SectionTitle">Select Mechanic</div>
+    <div class="mechanic-list" id="mechanicList"></div>
+    <div class="add-mechanic-panel" id="addMechanicPanel">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label" id="lblNewMechanicName">New Mechanic Name</label>
+        <input type="text" id="newMechanicInput" class="form-control"
+               placeholder="e.g. Jan de Vries" maxlength="40"
+               autocomplete="off" autocorrect="off" spellcheck="false"
+               onkeydown="if(event.key==='Enter')saveNewMechanic()" />
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary btn-sm" id="btnSaveMechanic" onclick="saveNewMechanic()">✓ Save</button>
+        <button class="btn btn-outline btn-sm" id="btnCancelMechanic" onclick="toggleAddMechanic(false)">✕ Cancel</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" id="btnAddMechanic" style="width:100%;margin-bottom:10px;" onclick="toggleAddMechanic(true)">
+      <span style="font-size:20px;line-height:1;">＋</span>
+      <span id="btnAddMechanicText">Add New Mechanic</span>
+    </button>
+    <button class="btn btn-outline btn-sm" id="editMechanicsBtn"
+            style="width:100%;color:var(--grey-text);border-color:var(--grey-border);"
+            onclick="toggleEditMechanics()">✎ Manage / Remove Mechanics</button>
+    <div id="validationMsg1" class="error-msg" style="margin-top:10px;text-align:center;font-size:14px;">
+      ⚠ Please select a mechanic to continue.
+    </div>
+  </div>
+  <div class="bottom-actions">
+    <button class="btn btn-accent" id="btnContinueS1" onclick="goToScreen2()">Continue → Session Info</button>
+  </div>
+</div>
+
+<!-- SCREEN 2 — SESSION INFO -->
+<div id="screen2" class="screen">
+  <div class="app-header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goToScreen(1)">‹</button>
+      <div>
+        <div class="header-title" id="s2HeaderTitle">Session Info</div>
+        <div class="header-subtitle" id="s2mechLabel">Mechanic: —</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <img src="logo.png" class="logo-mini" onerror="this.style.display='none'" />
+      <div class="lang-selector" id="langBar2">
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('nl')">NL</button>
+        <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      </div>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="screen-body">
+    <div class="info-badge" id="s2InfoBadge">ℹ️ Enter session details once — they will carry forward for all entries.</div>
+    <div class="form-group">
+      <label class="form-label" id="lblDate">Date <span class="required">*</span></label>
+      <input type="date" id="fieldDate" class="form-control" />
+      <div class="error-msg" id="errDate">Please select a date.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lblCircuit">Circuit <span class="required">*</span></label>
+      <div class="autocomplete-wrap">
+        <input type="text" id="fieldCircuit" class="form-control" placeholder="e.g. Genk, Lonato, PFI"
+               autocomplete="off" autocorrect="off" spellcheck="false"
+               oninput="acFilter('circuit',this.value)"
+               onfocus="acFilter('circuit',this.value)"
+               onblur="acBlur('circuit')" />
+        <div class="autocomplete-list" id="acCircuit"></div>
+      </div>
+      <div class="error-msg" id="errCircuit">Please enter a circuit.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lblCategory">Category <span class="required">*</span></label>
+      <select id="fieldCategory" class="form-control" onchange="onCategoryChange()">
+        <option value="" id="catDefault">— Select Category —</option>
+        <option value="Mini">Mini</option>
+        <option value="Junior">Junior</option>
+        <option value="Senior">Senior</option>
+        <option value="DD2">DD2</option>
+        <option value="Other">Other…</option>
+      </select>
+      <div class="error-msg" id="errCategory">Please select a category.</div>
+    </div>
+    <div class="form-group" id="customCatGroup" style="display:none;">
+      <label class="form-label" id="lblCustomCat">Custom Category <span class="required">*</span></label>
+      <input type="text" id="fieldCustomCategory" class="form-control" placeholder="Type custom category"
+             autocomplete="off" autocorrect="off" spellcheck="false" />
+      <div class="error-msg" id="errCustomCategory">Please enter a custom category.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lblDriver">Driver <span class="required">*</span></label>
+      <div class="autocomplete-wrap">
+        <input type="text" id="fieldDriver" class="form-control" placeholder="e.g. Max Verstappen"
+               autocomplete="off" autocorrect="off" spellcheck="false"
+               oninput="acFilter('driver',this.value)"
+               onfocus="acFilter('driver',this.value)"
+               onblur="acBlur('driver')" />
+        <div class="autocomplete-list" id="acDriver"></div>
+      </div>
+      <div class="error-msg" id="errDriver">Please enter a driver name.</div>
+    </div>
+  </div>
+  <div class="bottom-actions">
+    <button class="btn btn-accent" id="btnContinueS2" onclick="goToScreen3()">Continue → Select Module</button>
+  </div>
+</div>
+
+<!-- SCREEN 3 — MODULE SELECTION -->
+<div id="screen3" class="screen">
+  <div class="app-header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goToScreen(2)">‹</button>
+      <div>
+        <div class="header-title" id="s3HeaderTitle">Select Module</div>
+        <div class="header-subtitle" id="s3mechLabel">—</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <img src="logo.png" class="logo-mini" onerror="this.style.display='none'" />
+      <div class="lang-selector" id="langBar3">
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('nl')">NL</button>
+        <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      </div>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="choice-screen-body">
+    <button class="choice-btn setup" onclick="goToScreen(4)">
+      <div class="choice-icon">🔧</div>
+      <div class="choice-title" id="choiceSetupTitle">Setup</div>
+      <div class="choice-sub" id="choiceSetupSub">Kart setup data entry &amp; log</div>
+    </button>
+    <button class="choice-btn tires" onclick="goToScreen(5)">
+      <div class="choice-icon">🏎️</div>
+      <div class="choice-title" id="choiceTiresTitle">Tire Pressures</div>
+      <div class="choice-sub" id="choiceTiresSub">Cold / hot pressure data entry &amp; log</div>
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN 4 — KART SETUP -->
+<div id="screen4" class="screen">
+  <div class="app-header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goToScreen(3)">‹</button>
+      <div>
+        <div class="header-title" id="s4HeaderTitle">Kart Setup</div>
+        <div class="header-subtitle" id="s4subtitle">—</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <img src="logo.png" class="logo-mini" onerror="this.style.display='none'" />
+      <div class="lang-selector" id="langBar4">
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('nl')">NL</button>
+        <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      </div>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="setupTabNew" onclick="switchSetupTab('new')">
+      ＋ <span id="setupTabNewText">New Entry</span>
+    </button>
+    <button class="tab-btn" id="setupTabLog" onclick="switchSetupTab('log')">
+      📋 <span id="setupTabLogText">View Log</span>
+      <span class="tab-badge" id="setupLogBadge">0</span>
+    </button>
+  </div>
+
+  <!-- NEW ENTRY PANE -->
+  <div class="tab-pane active" id="setupPaneNew">
+    <div class="session-chip" onclick="goToScreen(2)" style="cursor:pointer;">
+      <span class="session-chip-label" id="scDate4">Date:</span>
+      <span class="session-chip-val" id="chipDate4">—</span>
+      <span class="session-chip-sep">|</span>
+      <span class="session-chip-label" id="scDriver4">Driver:</span>
+      <span class="session-chip-val" id="chipDriver4">—</span>
+      <span class="session-chip-sep">|</span>
+      <span class="session-chip-label" id="scCircuit4">Circuit:</span>
+      <span class="session-chip-val" id="chipCircuit4">—</span>
+      <span class="session-chip-edit">✏️</span>
+    </div>
+
+    <!-- Category & Engine -->
+    <div class="card-section">
+      <div class="card-section-title">⚙️ <span id="secCatEngine">Category &amp; Engine</span></div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblSetupCat">Category</span></label>
+        <select class="form-input" id="sf-category" onchange="setupCatChange(this.value)">
+          <option value="" id="sfCatDefault">— Select Category —</option>
+          <option value="Mini">Mini</option>
+          <option value="Junior">Junior</option>
+          <option value="Senior">Senior</option>
+          <option value="DD2">DD2</option>
+          <option value="Other" id="sfCatOther">Other…</option>
+        </select>
+        <div class="conditional-field" id="scf-custom-cat">
+          <input class="form-input" id="sf-custom-cat" type="text" placeholder="Enter custom category…" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label"><span id="lblSetupEngine">Engine</span></label>
+        <input class="form-input" id="sf-engine" type="text" placeholder="e.g. IAME X30, Rotax Max, TM KZ">
+      </div>
+    </div>
+
+    <!-- Engine Config -->
+    <div class="card-section">
+      <div class="card-section-title">🔧 <span id="secEngineConfig">Engine Configuration</span></div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblGearing">Gearing</span></label>
+        <div class="pill-toggle" id="pt-gearing">
+          <button class="pill-btn" data-val="11" onclick="pickPill('pt-gearing','11','sf-gearing',['scf-custom-gearing'])">11</button>
+          <button class="pill-btn" data-val="12" onclick="pickPill('pt-gearing','12','sf-gearing',['scf-custom-gearing'])">12</button>
+          <button class="pill-btn" data-val="13" onclick="pickPill('pt-gearing','13','sf-gearing',['scf-custom-gearing'])">13</button>
+          <button class="pill-btn" data-val="Other" onclick="pickPill('pt-gearing','Other','sf-gearing',['scf-custom-gearing'])" id="gearOtherPill">Other</button>
+        </div>
+        <input type="hidden" id="sf-gearing">
+        <div class="conditional-field" id="scf-custom-gearing">
+          <input class="form-input" id="sf-custom-gearing" type="number" placeholder="Enter gearing value…" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lblSprocket">Sprocket Teeth</label>
+        <input class="form-input" id="sf-sprocket" type="number" placeholder="e.g. 72, 76, 80" step="1" min="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lblCarb">Carburetor</label>
+        <input class="form-input" id="sf-carb" type="text" placeholder="e.g. A3, A4, A5">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label" id="lblExhaust">Exhaust</label>
+        <input class="form-input" id="sf-exhaust" type="text" placeholder="e.g. DRT 10, DRT 15, DRT 20">
+      </div>
+    </div>
+
+    <!-- Rear Setup -->
+    <div class="card-section">
+      <div class="card-section-title">🏎️ <span id="secRear">Rear Setup</span></div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblRHRear">Ride Height Rear</span></label>
+        <div class="pill-toggle" id="pt-rhr">
+          <button class="pill-btn" data-val="Low"    onclick="pickPill('pt-rhr','Low','sf-rhr',[])"    id="rhrLow">Low</button>
+          <button class="pill-btn" data-val="Middle" onclick="pickPill('pt-rhr','Middle','sf-rhr',[])" id="rhrMid">Middle</button>
+          <button class="pill-btn" data-val="High"   onclick="pickPill('pt-rhr','High','sf-rhr',[])"   id="rhrHigh">High</button>
+        </div>
+        <input type="hidden" id="sf-rhr">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblRearWidth">Rear Width (cm)</span></label>
+        <input class="form-input" id="sf-rear-width" type="number" placeholder="e.g. 140" step="0.5" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lblAxle">Axle</label>
+        <input class="form-input" id="sf-axle" type="text" placeholder="e.g. Q, N, H">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label" id="lblAxleLen">Axle Length (cm)</label>
+        <input class="form-input" id="sf-axle-length" type="number" placeholder="e.g. 100, 103" step="0.5" min="0">
+      </div>
+    </div>
+
+    <!-- Front Setup -->
+    <div class="card-section">
+      <div class="card-section-title">🏎️ <span id="secFront">Front Setup</span></div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblRHFront">Ride Height Front</span></label>
+        <div class="pill-toggle" id="pt-rhf">
+          <button class="pill-btn" data-val="Low"    onclick="pickPill('pt-rhf','Low','sf-rhf',[])"    id="rhfLow">Low</button>
+          <button class="pill-btn" data-val="Middle" onclick="pickPill('pt-rhf','Middle','sf-rhf',[])" id="rhfMid">Middle</button>
+          <button class="pill-btn" data-val="High"   onclick="pickPill('pt-rhf','High','sf-rhf',[])"   id="rhfHigh">High</button>
+        </div>
+        <input type="hidden" id="sf-rhf">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblFrontWidth">Front Width (Rings)</span></label>
+        <div class="pill-toggle" id="pt-fw">
+          <button class="pill-btn" data-val="1" onclick="pickPill('pt-fw','1','sf-fw',[])">1</button>
+          <button class="pill-btn" data-val="2" onclick="pickPill('pt-fw','2','sf-fw',[])">2</button>
+          <button class="pill-btn" data-val="3" onclick="pickPill('pt-fw','3','sf-fw',[])">3</button>
+          <button class="pill-btn" data-val="4" onclick="pickPill('pt-fw','4','sf-fw',[])">4</button>
+          <button class="pill-btn" data-val="5" onclick="pickPill('pt-fw','5','sf-fw',[])">5</button>
+          <button class="pill-btn" data-val="6" onclick="pickPill('pt-fw','6','sf-fw',[])">6</button>
+        </div>
+        <input type="hidden" id="sf-fw">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label"><span id="lblCaster">Caster</span></label>
+        <div class="pill-toggle" id="pt-caster">
+          <button class="pill-btn" data-val="Standard" onclick="pickPill('pt-caster','Standard','sf-caster',['scf-caster-special'])" id="casterStd">Standard</button>
+          <button class="pill-btn" data-val="Half"     onclick="pickPill('pt-caster','Half','sf-caster',['scf-caster-special'])"     id="casterHalf">Half</button>
+          <button class="pill-btn" data-val="Full"     onclick="pickPill('pt-caster','Full','sf-caster',['scf-caster-special'])"     id="casterFull">Full</button>
+          <button class="pill-btn" data-val="Special"  onclick="pickPill('pt-caster','Special','sf-caster',['scf-caster-special'])"  id="casterSpecial">Special</button>
+        </div>
+        <input type="hidden" id="sf-caster">
+        <div class="conditional-field" id="scf-caster-special">
+          <input class="form-input" id="sf-caster-special" type="text" placeholder="Describe caster setup…" style="margin-top:6px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Front Bar -->
+    <div class="card-section">
+      <div class="card-section-title">🛡️ <span id="secFrontBar">Front Bar</span></div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label"><span id="lblFrontBar">Front Bar</span></label>
+        <div class="pill-toggle" id="pt-frontbar">
+          <button class="pill-btn" data-val="Standard" onclick="pickPill('pt-frontbar','Standard','sf-frontbar',['scf-frontbar-other'])" id="fbStd">Standard</button>
+          <button class="pill-btn" data-val="Chrome"   onclick="pickPill('pt-frontbar','Chrome','sf-frontbar',['scf-frontbar-other'])"   id="fbChrome">Chrome</button>
+          <button class="pill-btn" data-val="Brown"    onclick="pickPill('pt-frontbar','Brown','sf-frontbar',['scf-frontbar-other'])"    id="fbBrown">Brown</button>
+          <button class="pill-btn" data-val="Other"    onclick="pickPill('pt-frontbar','Other','sf-frontbar',['scf-frontbar-other'])"    id="fbOther">Other</button>
+        </div>
+        <input type="hidden" id="sf-frontbar">
+        <div class="conditional-field" id="scf-frontbar-other">
+          <input class="form-input" id="sf-frontbar-other" type="text" placeholder="Describe front bar…" style="margin-top:6px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card-section" style="margin-bottom:0">
+      <div class="card-section-title">📝 <span id="secNotes4">Notes</span></div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label" id="lblComments4">Comments</label>
+        <textarea class="form-input" id="sf-comments" rows="3"
+                  placeholder="e.g. Driver reports understeer, chassis flex adjustments…"
+                  style="resize:none;"></textarea>
+      </div>
+    </div>
+    <div class="bottom-action">
+      <button class="btn btn-accent" onclick="saveSetupEntry()" id="btnSaveSetup" style="font-size:17px;">💾 Save Entry</button>
+    </div>
+  </div><!-- end setupPaneNew -->
+
+  <!-- LOG PANE -->
+  <div class="tab-pane" id="setupPaneLog">
+    <div class="log-header">
+      <div class="log-count-badge">
+        <span id="lblSetupTotal">Total:</span>
+        <span id="setupLogCount">0</span>
+        <span id="lblSetupEntries">entries</span>
+      </div>
+      <div class="log-actions">
+        <button class="btn-export" onclick="exportSetupXlsx()">⬇ <span id="btnSetupExport">Export .xlsx</span></button>
+        <button class="btn-clear-all" onclick="openSetupClearAll()">🗑 <span id="btnSetupClear">Clear All</span></button>
+      </div>
+    </div>
+    <div class="setup-log-list" id="setupLogList"></div>
+  </div>
+</div>
+
+<!-- SCREEN 5 — TIRE PRESSURES -->
+<div id="screen5" class="screen">
+  <div class="app-header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goToScreen(3)">‹</button>
+      <div>
+        <div class="header-title" id="s5HeaderTitle">Tire Pressures</div>
+        <div class="header-subtitle" id="s5subtitle">—</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <img src="logo.png" class="logo-mini" onerror="this.style.display='none'" />
+      <div class="lang-selector" id="langBar5">
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('nl')">NL</button>
+        <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      </div>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tpTabEntry" onclick="switchTpTab('entry')">
+      <span id="tpTabEntryText">＋ New Entry</span>
+    </button>
+    <button class="tab-btn" id="tpTabLog" onclick="switchTpTab('log')">
+      <span id="tpTabLogText">📋 View Log</span>
+      <span class="tab-badge" id="tpLogBadge"></span>
+    </button>
+  </div>
+
+  <!-- ENTRY PANEL -->
+  <div id="tpEntryPanel" class="screen-body">
+    <div class="session-chip" onclick="goToScreen(2)" style="cursor:pointer;margin:-20px -18px 16px;">
+      <span>📅</span>
+      <span><span class="chip-label" id="chipLabelDate5">Date:</span><span id="chipDate5">—</span></span>
+      <span style="color:rgba(255,255,255,0.5)">|</span>
+      <span><span class="chip-label" id="chipLabelDriver5">Driver:</span><span id="chipDriver5">—</span></span>
+      <span class="chip-edit">✎</span>
+    </div>
+    <div class="session-chip" style="margin:-16px -18px 16px;background:var(--blue-dark);cursor:default;">
+      <span>🏁</span>
+      <span><span class="chip-label" id="chipLabelCircuit5">Circuit:</span><span id="chipCircuit5">—</span></span>
+      <span style="color:rgba(255,255,255,0.5)">|</span>
+      <span><span class="chip-label" id="chipLabelCat5">Cat:</span><span id="chipCat5">—</span></span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="lblSessionId">Session ID <span class="required">*</span></label>
+      <input type="text" id="fieldSession" class="form-control"
+             placeholder="e.g. Practice 1 or 1"
+             autocomplete="off" autocorrect="off" spellcheck="false"
+             style="font-size:18px;font-weight:700;" />
+      <div class="error-msg" id="errSession">Please enter a session identifier.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="lblTrackCond">Track Conditions <span class="required">*</span></label>
+      <div class="toggle-group">
+        <button class="toggle-option active" id="toggleDry" onclick="setTrackCondition('Dry')">☀️ Dry</button>
+        <button class="toggle-option wet"    id="toggleWet" onclick="setTrackCondition('Wet')">🌧️ Wet</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="lblSessionType">Type of Session <span class="required">*</span></label>
+      <select id="fieldSessionType" class="form-control">
+        <option value="" id="sessionTypeDefault">— Select Type —</option>
+        <option value="Practice">Practice</option>
+        <option value="Quali">Qualifying</option>
+        <option value="Heats">Heats</option>
+        <option value="Superheat">Superheat</option>
+        <option value="Final">Final</option>
+      </select>
+      <div class="error-msg" id="errSessionType">Please select a session type.</div>
+    </div>
+
+    <!-- ── COLD TIRE PRESSURE ── -->
+    <div class="section-title" id="titleColdPressure">🔵 Cold Tire Pressure</div>
+    <div class="form-group">
+      <label class="form-label" id="lblColdLocation">Measured At</label>
+      <div class="toggle-group">
+        <button class="toggle-option active" id="toggleTent" onclick="setColdLocation('Tent')">🏕️ Tent</button>
+        <button class="toggle-option grid-opt" id="toggleGrid" onclick="setColdLocation('Grid')">🏁 Grid</button>
+      </div>
+    </div>
+    <div class="kart-axis-labels">
+      <div class="kart-axis-label" id="lblFL_cold">◀ Front Left</div>
+      <div class="kart-axis-label" id="lblFR_cold">Front Right ▶</div>
+    </div>
+    <div class="pressure-grid-4">
+      <div class="pressure-cell">
+        <div class="cell-label"><span class="dot"></span><span id="labelColdFL">FL</span></div>
+        <input type="number" id="pColdFL" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" />
+        <div class="cell-unit">bar</div>
+      </div>
+      <div class="pressure-cell">
+        <div class="cell-label"><span class="dot"></span><span id="labelColdFR">FR</span></div>
+        <input type="number" id="pColdFR" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" />
+        <div class="cell-unit">bar</div>
+      </div>
+      <div class="pressure-cell">
+        <div class="cell-label"><span class="dot"></span><span id="labelColdRL">RL</span></div>
+        <input type="number" id="pColdRL" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" />
+        <div class="cell-unit">bar</div>
+      </div>
+      <div class="pressure-cell">
+        <div class="cell-label"><span class="dot"></span><span id="labelColdRR">RR</span></div>
+        <input type="number" id="pColdRR" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" />
+        <div class="cell-unit">bar</div>
+      </div>
+    </div>
+    <div class="kart-axis-labels" style="margin-top:4px;">
+      <div class="kart-axis-label" id="lblRL_cold">◀ Rear Left</div>
+      <div class="kart-axis-label" id="lblRR_cold">Rear Right ▶</div>
+    </div>
+
+    <!-- ── RIM TEMPERATURE ── -->
+    <div class="section-title" id="titleRimTemp">🌡️ Rim Temperature</div>
+    <div class="pressure-grid-1">
+      <div class="pressure-cell" style="background:#fff3cd;border-color:var(--yellow-main);">
+        <div class="cell-label" id="labelRimTemp" style="color:var(--yellow-dark);">
+          <span class="dot" style="background:var(--yellow-dark)"></span>Rim Temperature
+        </div>
+        <input type="number" id="tRim" placeholder="0" step="0.1" min="-20" max="200"
+               inputmode="decimal" style="color:var(--yellow-dark);" />
+        <div class="cell-unit">°C</div>
+      </div>
+    </div>
+
+    <!-- ── HOT TIRE PRESSURE ── -->
+    <div class="section-title" id="titleHotPressure">🔴 Hot Tire Pressure</div>
+    <div class="kart-axis-labels">
+      <div class="kart-axis-label" id="lblFL_hot">◀ Front Left</div>
+      <div class="kart-axis-label" id="lblFR_hot">Front Right ▶</div>
+    </div>
+    <div class="pressure-grid-4">
+      <div class="pressure-cell" style="background:#fee2e2;border-color:#fca5a5;">
+        <div class="cell-label" style="color:#b91c1c;"><span class="dot" style="background:#dc2626"></span><span id="labelHotFL">FL</span></div>
+        <input type="number" id="pHotFL" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" style="color:#b91c1c;" />
+        <div class="cell-unit">bar</div>
+      </div>
+      <div class="pressure-cell" style="background:#fee2e2;border-color:#fca5a5;">
+        <div class="cell-label" style="color:#b91c1c;"><span class="dot" style="background:#dc2626"></span><span id="labelHotFR">FR</span></div>
+        <input type="number" id="pHotFR" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" style="color:#b91c1c;" />
+        <div class="cell-unit">bar</div>
+      </div>
+      <div class="pressure-cell" style="background:#fee2e2;border-color:#fca5a5;">
+        <div class="cell-label" style="color:#b91c1c;"><span class="dot" style="background:#dc2626"></span><span id="labelHotRL">RL</span></div>
+        <input type="number" id="pHotRL" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" style="color:#b91c1c;" />
+        <div class="cell-unit">bar</div>
+      </div>
+      <div class="pressure-cell" style="background:#fee2e2;border-color:#fca5a5;">
+        <div class="cell-label" style="color:#b91c1c;"><span class="dot" style="background:#dc2626"></span><span id="labelHotRR">RR</span></div>
+        <input type="number" id="pHotRR" placeholder="0.00" step="0.01" min="0" max="3" inputmode="decimal" style="color:#b91c1c;" />
+        <div class="cell-unit">bar</div>
+      </div>
+    </div>
+    <div class="kart-axis-labels" style="margin-top:4px;">
+      <div class="kart-axis-label" id="lblRL_hot">◀ Rear Left</div>
+      <div class="kart-axis-label" id="lblRR_hot">Rear Right ▶</div>
+    </div>
+
+    <div class="section-title" id="titleNotes5">📝 Notes</div>
+    <div class="form-group">
+      <textarea id="fieldComments5" class="form-control" rows="3"
+                placeholder="e.g. Driver reports understeer, new tires…" style="resize:none;"></textarea>
+    </div>
+    <div id="errTpEntry" class="error-msg" style="font-size:14px;text-align:center;margin-bottom:10px;">
+      ⚠ Please fill in all required fields.
+    </div>
+  </div>
+
+  <!-- LOG PANEL -->
+  <div id="tpLogPanel" class="screen-body" style="display:none;">
+    <div class="export-bar">
+      <div>
+        <div class="export-info" id="lblTpTotalEntries">Total Entries</div>
+        <div class="export-count" id="tpExportCount">0</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <button class="btn btn-primary btn-sm" onclick="exportTpExcel()">⬇ <span id="btnTpExport">Export .xlsx</span></button>
+        <button class="btn btn-outline btn-sm" style="font-size:12px;" onclick="tpClearAll()">🗑 <span id="btnTpClear">Clear All</span></button>
+      </div>
+    </div>
+    <div id="tpLogList" class="log-list"></div>
+  </div>
+
+  <div class="bottom-actions" id="tpEntryActions">
+    <button class="btn btn-accent" id="btnSaveTp" onclick="saveTpEntry()" style="font-size:17px;">💾 Save Entry</button>
+  </div>
+  <div class="bottom-actions" id="tpLogActions" style="display:none;">
+    <button class="btn btn-primary" onclick="switchTpTab('entry')">＋ <span id="tpNewEntryBtn">New Entry</span></button>
+    <button class="btn btn-outline" onclick="exportTpExcel()">⬇ <span id="tpExportBtn">Export</span></button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="tpDeleteModal">
+  <div class="modal-box">
+    <div class="modal-title" id="tpDeleteTitle">⚠️ Delete Entry?</div>
+    <div class="modal-body" id="tpDeleteBody">Are you sure?</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('tpDeleteModal')">Cancel</button>
+      <button class="btn btn-danger"  style="flex:1;" onclick="confirmTpDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="tpEditModal">
+  <div class="modal-box">
+    <div class="modal-title" id="tpEditTitle">✏️ Edit Entry</div>
+    <div class="edit-form-grid" id="tpEditFormContent"></div>
+    <br>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('tpEditModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveTpEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="tpClearModal">
+  <div class="modal-box">
+    <div class="modal-title" id="tpClearTitle">⚠️ Clear All Entries?</div>
+    <div class="modal-body" id="tpClearBody">This will permanently delete ALL entries.</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('tpClearModal')">Cancel</button>
+      <button class="btn btn-danger"  style="flex:1;" onclick="confirmTpClearAll()">Clear All</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="setupDeleteModal">
+  <div class="modal">
+    <div class="modal-title" id="setupDeleteTitle">⚠️ Delete Entry?</div>
+    <div class="modal-body"  id="setupDeleteBody">Are you sure?</div>
+    <div class="modal-actions">
+      <button class="btn btn-grey"   style="flex:1;" onclick="closeModal('setupDeleteModal')">Cancel</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="confirmSetupDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="setupEditModal">
+  <div class="modal" style="max-height:90vh;overflow-y:auto;">
+    <div class="modal-title" id="setupEditTitle">✏️ Edit Entry</div>
+    <div id="setupEditForm"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-grey"   style="flex:1;" onclick="closeModal('setupEditModal')">Cancel</button>
+      <button class="btn btn-accent" style="flex:1;" onclick="doSaveSetupEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="setupClearModal">
+  <div class="modal">
+    <div class="modal-title" id="setupClearTitle">⚠️ Clear All Entries?</div>
+    <div class="modal-body"  id="setupClearBody">This will permanently delete all saved setup entries.</div>
+    <div class="modal-actions">
+      <button class="btn btn-grey"   style="flex:1;" onclick="closeModal('setupClearModal')">Cancel</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="confirmSetupClearAll()">Clear All</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="deleteMechModal">
+  <div class="modal-box">
+    <div class="modal-title">⚠️ Delete Mechanic?</div>
+    <div class="modal-body" id="deleteMechBody">Are you sure?</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('deleteMechModal')">Cancel</button>
+      <button class="btn btn-danger"  style="flex:1;" onclick="confirmDeleteMechanic()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div><!-- #app -->
+
+<script>
+'use strict';
+const KEYS = {
+  mechanics:'drt_mechanics', lastMechanic:'drt_lastMechanic',
+  circuits:'drt_circuits', drivers:'drt_drivers',
+  tpEntries:'drt_tp_entries', setupEntries:'drt_setup_entries',
+  session:'drt_session', lastTrackCond:'drt_lastTrackCond',
+  lastColdLocation:'drt_lastColdLocation', lang:'drt_lang',
+};
+
+let state = {
+  mechanics:[], selectedMechanic:null, editMechanicsMode:false,
+  session:{ date:'', circuit:'', category:'', customCategory:'', driver:'' },
+  tpEntries:[], setupEntries:[],
+  trackCondition:'Dry', coldLocation:'Tent',
+  tpActiveTab:'entry', setupActiveTab:'new',
+  pendingTpDeleteId:null, pendingTpEditId:null,
+  pendingSetupDeleteId:null, pendingSetupEditId:null,
+  pendingDeleteMech:null,
+};
+
+function load(key, fallback) {
+  try { const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; } catch(e){ return fallback; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+}
+function uid()   { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s)  { if(!s&&s!==0)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escStr(s){ if(!s)return''; return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+function formatDate(d){ if(!d)return'—'; const[y,m,day]=d.split('-'); return`${day}/${m}/${y}`; }
+function fmtBar(v){ return(v!==''&&v!==undefined&&v!==null)?v+' bar':'—'; }
+function displayGearing(e){ return e.gearing==='Other'?e.customGearing:e.gearing; }
+function displayCategory(e){ return e.category==='Other'?(e.customCategory||'Other'):e.category; }
+function displayCaster(e){ return e.caster==='Special'?`Special: ${e.casterSpecial}`:e.caster; }
+function displayFrontBar(e){ return e.frontBar==='Other'?`Other: ${e.frontBarOther}`:e.frontBar; }
+
+let toastTimer;
+function showToast(msg, type='success'){
+  const el=document.getElementById('toast');
+  el.className='toast '+type; el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+function openModal(id){ document.getElementById(id).classList.add('show','open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show','open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',function(e){ if(e.target===this) closeModal(this.id); });
+});
+
+/* ================================================================
+   TRANSLATIONS
+================================================================ */
+const TR = {
+  en:{
+    splashTagline:'Professional Kart Racing — Data Logger',
+    selectMechanic:'Select Mechanic',
+    noMechanics:'No mechanics yet.<br>Add your first mechanic below.',
+    addNewMechanic:'Add New Mechanic', manageMechanics:'✎ Manage / Remove Mechanics',
+    doneMechanics:'✓ Done Managing',
+    newMechanicName:'New Mechanic Name', newMechanicPh:'e.g. Jan de Vries',
+    saveLbl:'✓ Save', cancelLbl:'✕ Cancel',
+    validationMechanic:'⚠ Please select a mechanic to continue.',
+    continueSession:'Continue → Session Info',
+    sessionInfo:'Session Info', mechanicLbl:'Mechanic',
+    infoSessionBadge:'ℹ️ Enter session details once — they will carry forward for all entries.',
+    dateLbl:'Date', circuitLbl:'Circuit', circuitPh:'e.g. Genk, Lonato, PFI',
+    categoryLbl:'Category', categoryDefault:'— Select Category —',
+    customCategoryLbl:'Custom Category', customCategoryPh:'Type custom category',
+    driverLbl:'Driver', driverPh:'e.g. Max Verstappen',
+    continueModule:'Continue → Select Module',
+    errDate:'Please select a date.', errCircuit:'Please enter a circuit.',
+    errCategory:'Please select a category.', errCustomCat:'Please enter a custom category.',
+    errDriver:'Please enter a driver name.',
+    selectModule:'Select Module',
+    choiceSetupTitle:'Setup', choiceSetupSub:'Kart setup data entry & log',
+    choiceTiresTitle:'Tire Pressures', choiceTiresSub:'Cold / hot pressure data entry & log',
+    kartSetup:'Kart Setup',
+    secCatEngine:'Category & Engine', lblSetupCat:'Category',
+    sfCatDefault:'— Select Category —', sfCatOther:'Other…', lblSetupEngine:'Engine',
+    secEngineConfig:'Engine Configuration', lblGearing:'Gearing',
+    gearOtherPill:'Other', lblSprocket:'Sprocket Teeth', lblCarb:'Carburetor', lblExhaust:'Exhaust',
+    secRear:'Rear Setup', lblRHRear:'Ride Height Rear', lblRearWidth:'Rear Width (cm)',
+    lblAxle:'Axle', lblAxleLen:'Axle Length (cm)',
+    secFront:'Front Setup', lblRHFront:'Ride Height Front', lblFrontWidth:'Front Width (Rings)',
+    lblCaster:'Caster',
+    rhrLow:'Low', rhrMid:'Middle', rhrHigh:'High',
+    rhfLow:'Low', rhfMid:'Middle', rhfHigh:'High',
+    casterStd:'Standard', casterHalf:'Half', casterFull:'Full', casterSpecial:'Special',
+    secFrontBar:'Front Bar', lblFrontBar:'Front Bar',
+    fbStd:'Standard', fbChrome:'Chrome', fbBrown:'Brown', fbOther:'Other',
+    secNotes4:'Notes', lblComments4:'Comments', btnSaveSetup:'💾 Save Entry',
+    setupTabNewText:'New Entry', setupTabLogText:'View Log',
+    lblSetupTotal:'Total:', lblSetupEntries:'entries',
+    btnSetupExport:'Export .xlsx', btnSetupClear:'Clear All',
+    scDate4:'Date:', scDriver4:'Driver:', scCircuit4:'Circuit:',
+    setupDeleteTitle:'⚠️ Delete Entry?', setupClearTitle:'⚠️ Clear All Entries?',
+    setupClearBody:'Delete ALL setup entries permanently?', setupEditTitle:'✏️ Edit Entry',
+    tirePressures:'Tire Pressures',
+    chipLabelDate5:'Date:', chipLabelDriver5:'Driver:',
+    chipLabelCircuit5:'Circuit:', chipLabelCat5:'Cat:',
+    lblSessionId:'Session ID', sessionIdPh:'e.g. Practice 1 or 1',
+    lblTrackCond:'Track Conditions', dryLbl:'☀️ Dry', wetLbl:'🌧️ Wet',
+    lblSessionType:'Type of Session', sessionTypeDefault:'— Select Type —',
+    titleColdPressure:'🔵 Cold Tire Pressure', lblColdLocation:'Measured At',
+    tentLbl:'🏕️ Tent', gridLbl:'🏁 Grid',
+    /* ── axis labels ── */
+    axisFL:'◀ Front Left', axisFR:'Front Right ▶',
+    axisRL:'◀ Rear Left',  axisRR:'Rear Right ▶',
+    /* ── cell labels ── */
+    labelFL:'FL', labelFR:'FR', labelRL:'RL', labelRR:'RR',
+    rimTempLabel:'Rim Temperature',
+    titleRimTemp:'🌡️ Rim Temperature', titleHotPressure:'🔴 Hot Tire Pressure',
+    titleNotes5:'📝 Notes', notesPh:'e.g. Driver reports understeer, new tires…',
+    errSession:'Please enter a session identifier.',
+    errSessionType:'Please select a session type.',
+    errTpEntry:'⚠ Please fill in all required fields.',
+    btnSaveTp:'💾 Save Entry',
+    tpTabEntryText:'＋ New Entry', tpTabLogText:'📋 View Log',
+    lblTpTotalEntries:'Total Entries', btnTpExport:'Export .xlsx', btnTpClear:'Clear All',
+    tpNewEntryBtn:'New Entry', tpExportBtn:'Export',
+    tpDeleteTitle:'⚠️ Delete Entry?', tpClearTitle:'⚠️ Clear All Entries?',
+    tpClearBody:'This will permanently delete ALL tire pressure entries.',
+    tpEditTitle:'✏️ Edit Entry',
+    editSessionId:'Session ID', editTrackCond:'Track Conditions',
+    editSessionType:'Type of Session', editColdLocation:'Cold Measured At',
+    editColdFL:'Cold FL (bar)', editColdFR:'Cold FR (bar)',
+    editColdRL:'Cold RL (bar)', editColdRR:'Cold RR (bar)',
+    editHotFL:'Hot FL (bar)',  editHotFR:'Hot FR (bar)',
+    editHotRL:'Hot RL (bar)',  editHotRR:'Hot RR (bar)',
+    editRimTemp:'Rim Temp (°C)', editComments:'Comments',
+    toastSaved:'✅ Entry saved!', toastDeleted:'Entry deleted.',
+    toastUpdated:'✅ Entry updated!', toastExported:'📥 Excel file downloaded!',
+    toastNoExport:'No entries to export.', toastCleared:'All entries cleared.',
+    toastExists:'Mechanic already exists.', toastEnterName:'Please enter a name.',
+    logColdLocation:'Cold At', logColdPressures:'Cold', logHotPressures:'Hot',
+    logRimTemp:'Rim Temp', logComments:'Comments',
+    editBtn:'✏️ Edit', deleteBtn:'🗑️ Delete',
+    emptyTpLog:'No entries yet.<br>Save your first tire pressure reading!',
+    emptySetupLog:'No entries yet.<br>Save your first kart setup!',
+  },
+  nl:{
+    splashTagline:'Professioneel Kart Racen — Data Logger',
+    selectMechanic:'Selecteer Monteur',
+    noMechanics:'Nog geen monteurs.<br>Voeg hieronder uw eerste monteur toe.',
+    addNewMechanic:'Nieuwe Monteur Toevoegen', manageMechanics:'✎ Beheren / Monteurs Verwijderen',
+    doneMechanics:'✓ Klaar',
+    newMechanicName:'Naam Nieuwe Monteur', newMechanicPh:'bv. Jan de Vries',
+    saveLbl:'✓ Opslaan', cancelLbl:'✕ Annuleren',
+    validationMechanic:'⚠ Selecteer een monteur om verder te gaan.',
+    continueSession:'Verder → Sessie-info',
+    sessionInfo:'Sessie-info', mechanicLbl:'Monteur',
+    infoSessionBadge:'ℹ️ Vul sessiegegevens eenmalig in — ze worden overgenomen voor alle invoeren.',
+    dateLbl:'Datum', circuitLbl:'Circuit', circuitPh:'bv. Genk, Lonato, PFI',
+    categoryLbl:'Categorie', categoryDefault:'— Selecteer Categorie —',
+    customCategoryLbl:'Aangepaste Categorie', customCategoryPh:'Typ aangepaste categorie',
+    driverLbl:'Rijder', driverPh:'bv. Max Verstappen',
+    continueModule:'Verder → Selecteer Module',
+    errDate:'Selecteer een datum.', errCircuit:'Voer een circuit in.',
+    errCategory:'Selecteer een categorie.', errCustomCat:'Voer een aangepaste categorie in.',
+    errDriver:'Voer een rijdersnaam in.',
+    selectModule:'Selecteer Module',
+    choiceSetupTitle:'Setup', choiceSetupSub:'Kart setup invoer & log',
+    choiceTiresTitle:'Bandendruk', choiceTiresSub:'Koud / warm bandendruk invoer & log',
+    kartSetup:'Kart Setup',
+    secCatEngine:'Categorie & Motor', lblSetupCat:'Categorie',
+    sfCatDefault:'— Selecteer Categorie —', sfCatOther:'Anders…', lblSetupEngine:'Motor',
+    secEngineConfig:'Motorconfiguratie', lblGearing:'Tandwieloverbrenging',
+    gearOtherPill:'Anders', lblSprocket:'Tandwiel Tanden', lblCarb:'Carburateur', lblExhaust:'Uitlaat',
+    secRear:'Achter Setup', lblRHRear:'Rijhoogte Achter', lblRearWidth:'Achterbreedte (cm)',
+    lblAxle:'As', lblAxleLen:'Aslengte (cm)',
+    secFront:'Voor Setup', lblRHFront:'Rijhoogte Voor', lblFrontWidth:'Voorbreedte (Ringen)',
+    lblCaster:'Caster',
+    rhrLow:'Laag', rhrMid:'Midden', rhrHigh:'Hoog',
+    rhfLow:'Laag', rhfMid:'Midden', rhfHigh:'Hoog',
+    casterStd:'Standaard', casterHalf:'Half', casterFull:'Vol', casterSpecial:'Speciaal',
+    secFrontBar:'Voorstabilisator', lblFrontBar:'Voorstabilisator',
+    fbStd:'Standaard', fbChrome:'Chroom', fbBrown:'Bruin', fbOther:'Anders',
+    secNotes4:'Notities', lblComments4:'Opmerkingen', btnSaveSetup:'💾 Invoer Opslaan',
+    setupTabNewText:'Nieuwe Invoer', setupTabLogText:'Log Bekijken',
+    lblSetupTotal:'Totaal:', lblSetupEntries:'invoeren',
+    btnSetupExport:'Exporteer .xlsx', btnSetupClear:'Alles Wissen',
+    scDate4:'Datum:', scDriver4:'Rijder:', scCircuit4:'Circuit:',
+    setupDeleteTitle:'⚠️ Invoer Verwijderen?', setupClearTitle:'⚠️ Alle Invoer Wissen?',
+    setupClearBody:'Alle setup invoer permanent verwijderen?', setupEditTitle:'✏️ Invoer Bewerken',
+    tirePressures:'Bandendruk',
+    chipLabelDate5:'Datum:', chipLabelDriver5:'Rijder:',
+    chipLabelCircuit5:'Circuit:', chipLabelCat5:'Cat:',
+    lblSessionId:'Sessie ID', sessionIdPh:'bv. Training 1 of 1',
+    lblTrackCond:'Baancondities', dryLbl:'☀️ Droog', wetLbl:'🌧️ Nat',
+    lblSessionType:'Type Sessie', sessionTypeDefault:'— Selecteer Type —',
+    titleColdPressure:'🔵 Koude Bandendruk', lblColdLocation:'Gemeten Bij',
+    tentLbl:'🏕️ Tent', gridLbl:'🏁 Grid',
+    axisFL:'◀ Voor Links', axisFR:'Voor Rechts ▶',
+    axisRL:'◀ Achter Links', axisRR:'Achter Rechts ▶',
+    labelFL:'VL', labelFR:'VR', labelRL:'AL', labelRR:'AR',
+    rimTempLabel:'Velgtemperatuur',
+    titleRimTemp:'🌡️ Velgtemperatuur', titleHotPressure:'🔴 Warme Bandendruk',
+    titleNotes5:'📝 Notities', notesPh:'bv. Rijder meldt onderstuur, nieuwe banden…',
+    errSession:'Voer een sessie-identificatie in.',
+    errSessionType:'Selecteer een sessietype.',
+    errTpEntry:'⚠ Vul alle verplichte velden in.',
+    btnSaveTp:'💾 Invoer Opslaan',
+    tpTabEntryText:'＋ Nieuwe Invoer', tpTabLogText:'📋 Log Bekijken',
+    lblTpTotalEntries:'Totaal Invoer', btnTpExport:'Exporteer .xlsx', btnTpClear:'Alles Wissen',
+    tpNewEntryBtn:'Nieuwe Invoer', tpExportBtn:'Exporteer',
+    tpDeleteTitle:'⚠️ Invoer Verwijderen?', tpClearTitle:'⚠️ Alle Invoer Wissen?',
+    tpClearBody:'Alle bandendruk invoer permanent verwijderen?',
+    tpEditTitle:'✏️ Invoer Bewerken',
+    editSessionId:'Sessie ID', editTrackCond:'Baancondities',
+    editSessionType:'Type Sessie', editColdLocation:'Koud Gemeten Bij',
+    editColdFL:'Koud VL (bar)', editColdFR:'Koud VR (bar)',
+    editColdRL:'Koud AL (bar)', editColdRR:'Koud AR (bar)',
+    editHotFL:'Warm VL (bar)',  editHotFR:'Warm VR (bar)',
+    editHotRL:'Warm AL (bar)',  editHotRR:'Warm AR (bar)',
+    editRimTemp:'Velgtemp. (°C)', editComments:'Opmerkingen',
+    toastSaved:'✅ Invoer opgeslagen!', toastDeleted:'Invoer verwijderd.',
+    toastUpdated:'✅ Invoer bijgewerkt!', toastExported:'📥 Excel-bestand gedownload!',
+    toastNoExport:'Geen invoer om te exporteren.', toastCleared:'Alle invoer gewist.',
+    toastExists:'Monteur bestaat al.', toastEnterName:'Voer een naam in.',
+    logColdLocation:'Koud Bij', logColdPressures:'Koud', logHotPressures:'Warm',
+    logRimTemp:'Velgtemp', logComments:'Opmerkingen',
+    editBtn:'✏️ Bewerken', deleteBtn:'🗑️ Verwijderen',
+    emptyTpLog:'Geen invoer.<br>Sla uw eerste bandendruk op!',
+    emptySetupLog:'Geen invoer.<br>Sla uw eerste kart setup op!',
+  },
+  fr:{
+    splashTagline:'Karting Professionnel — Enregistreur de Données',
+    selectMechanic:'Sélectionner Mécanicien',
+    noMechanics:'Aucun mécanicien.<br>Ajoutez le premier mécanicien ci-dessous.',
+    addNewMechanic:'Ajouter Mécanicien', manageMechanics:'✎ Gérer / Supprimer Mécaniciens',
+    doneMechanics:'✓ Terminé',
+    newMechanicName:'Nom du Nouveau Mécanicien', newMechanicPh:'ex. Jean Dupont',
+    saveLbl:'✓ Enregistrer', cancelLbl:'✕ Annuler',
+    validationMechanic:'⚠ Veuillez sélectionner un mécanicien pour continuer.',
+    continueSession:'Continuer → Infos Session',
+    sessionInfo:'Infos Session', mechanicLbl:'Mécanicien',
+    infoSessionBadge:'ℹ️ Saisissez les détails de session une fois — ils seront repris pour toutes les entrées.',
+    dateLbl:'Date', circuitLbl:'Circuit', circuitPh:'ex. Genk, Lonato, PFI',
+    categoryLbl:'Catégorie', categoryDefault:'— Sélectionner Catégorie —',
+    customCategoryLbl:'Catégorie Personnalisée', customCategoryPh:'Saisir catégorie personnalisée',
+    driverLbl:'Pilote', driverPh:'ex. Max Verstappen',
+    continueModule:'Continuer → Sélectionner Module',
+    errDate:'Veuillez sélectionner une date.', errCircuit:'Veuillez saisir un circuit.',
+    errCategory:'Veuillez sélectionner une catégorie.', errCustomCat:'Veuillez saisir une catégorie.',
+    errDriver:'Veuillez saisir le nom du pilote.',
+    selectModule:'Sélectionner Module',
+    choiceSetupTitle:'Setup', choiceSetupSub:'Entrée et journal de setup kart',
+    choiceTiresTitle:'Pressions de Pneus', choiceTiresSub:'Entrée de pression froid / chaud & journal',
+    kartSetup:'Setup Kart',
+    secCatEngine:'Catégorie & Moteur', lblSetupCat:'Catégorie',
+    sfCatDefault:'— Sélectionner Catégorie —', sfCatOther:'Autre…', lblSetupEngine:'Moteur',
+    secEngineConfig:'Configuration Moteur', lblGearing:'Démultiplication',
+    gearOtherPill:'Autre', lblSprocket:'Dents du Pignon', lblCarb:'Carburateur', lblExhaust:'Échappement',
+    secRear:'Setup Arrière', lblRHRear:'Hauteur de Caisse Arrière', lblRearWidth:'Largeur Arrière (cm)',
+    lblAxle:'Essieu', lblAxleLen:'Longueur Essieu (cm)',
+    secFront:'Setup Avant', lblRHFront:'Hauteur de Caisse Avant', lblFrontWidth:'Largeur Avant (Bagues)',
+    lblCaster:'Chasse',
+    rhrLow:'Bas', rhrMid:'Milieu', rhrHigh:'Haut',
+    rhfLow:'Bas', rhfMid:'Milieu', rhfHigh:'Haut',
+    casterStd:'Standard', casterHalf:'Demi', casterFull:'Pleine', casterSpecial:'Spécial',
+    secFrontBar:'Barre Avant', lblFrontBar:'Barre Avant',
+    fbStd:'Standard', fbChrome:'Chrome', fbBrown:'Marron', fbOther:'Autre',
+    secNotes4:'Notes', lblComments4:'Commentaires', btnSaveSetup:'💾 Enregistrer',
+    setupTabNewText:'Nouvelle Entrée', setupTabLogText:'Voir Journal',
+    lblSetupTotal:'Total:', lblSetupEntries:'entrées',
+    btnSetupExport:'Exporter .xlsx', btnSetupClear:'Tout Effacer',
+    scDate4:'Date:', scDriver4:'Pilote:', scCircuit4:'Circuit:',
+    setupDeleteTitle:'⚠️ Supprimer l\'entrée?', setupClearTitle:'⚠️ Effacer toutes les entrées?',
+    setupClearBody:'Supprimer définitivement toutes les entrées setup?', setupEditTitle:'✏️ Modifier l\'Entrée',
+    tirePressures:'Pressions de Pneus',
+    chipLabelDate5:'Date:', chipLabelDriver5:'Pilote:',
+    chipLabelCircuit5:'Circuit:', chipLabelCat5:'Cat:',
+    lblSessionId:'ID Session', sessionIdPh:'ex. Essai 1 ou 1',
+    lblTrackCond:'Conditions de Piste', dryLbl:'☀️ Sec', wetLbl:'🌧️ Mouillé',
+    lblSessionType:'Type de Session', sessionTypeDefault:'— Sélectionner Type —',
+    titleColdPressure:'🔵 Pression à Froid', lblColdLocation:'Mesuré À',
+    tentLbl:'🏕️ Tente', gridLbl:'🏁 Grille',
+    axisFL:'◀ Avant Gauche', axisFR:'Avant Droit ▶',
+    axisRL:'◀ Arrière Gauche', axisRR:'Arrière Droit ▶',
+    labelFL:'AG', labelFR:'AD', labelRL:'RG', labelRR:'RD',
+    rimTempLabel:'Température de Jante',
+    titleRimTemp:'🌡️ Température de Jante', titleHotPressure:'🔴 Pression à Chaud',
+    titleNotes5:'📝 Notes', notesPh:'ex. Le pilote signale du sous-virage, pneus neufs…',
+    errSession:'Veuillez saisir un identifiant de session.',
+    errSessionType:'Veuillez sélectionner un type de session.',
+    errTpEntry:'⚠ Veuillez remplir tous les champs obligatoires.',
+    btnSaveTp:'💾 Enregistrer',
+    tpTabEntryText:'＋ Nouvelle Entrée', tpTabLogText:'📋 Voir Journal',
+    lblTpTotalEntries:'Total des Entrées', btnTpExport:'Exporter .xlsx', btnTpClear:'Tout Effacer',
+    tpNewEntryBtn:'Nouvelle Entrée', tpExportBtn:'Exporter',
+    tpDeleteTitle:'⚠️ Supprimer l\'entrée?', tpClearTitle:'⚠️ Effacer tout?',
+    tpClearBody:'Supprimer définitivement TOUTES les entrées de pression?',
+    tpEditTitle:'✏️ Modifier l\'Entrée',
+    editSessionId:'ID Session', editTrackCond:'Conditions de Piste',
+    editSessionType:'Type de Session', editColdLocation:'Froid Mesuré À',
+    editColdFL:'Froid AG (bar)', editColdFR:'Froid AD (bar)',
+    editColdRL:'Froid RG (bar)', editColdRR:'Froid RD (bar)',
+    editHotFL:'Chaud AG (bar)',  editHotFR:'Chaud AD (bar)',
+    editHotRL:'Chaud RG (bar)',  editHotRR:'Chaud RD (bar)',
+    editRimTemp:'Temp. Jante (°C)', editComments:'Commentaires',
+    toastSaved:'✅ Entrée enregistrée!', toastDeleted:'Entrée supprimée.',
+    toastUpdated:'✅ Entrée mise à jour!', toastExported:'📥 Fichier Excel téléchargé!',
+    toastNoExport:'Aucune entrée à exporter.', toastCleared:'Toutes les entrées effacées.',
+    toastExists:'Mécanicien déjà existant.', toastEnterName:'Veuillez saisir un nom.',
+    logColdLocation:'Froid À', logColdPressures:'Froid', logHotPressures:'Chaud',
+    logRimTemp:'Temp. Jante', logComments:'Commentaires',
+    editBtn:'✏️ Modifier', deleteBtn:'🗑️ Supprimer',
+    emptyTpLog:'Aucune entrée.<br>Enregistrez votre première pression!',
+    emptySetupLog:'Aucune entrée.<br>Enregistrez votre premier setup!',
+  }
+};
+
+let lang = load(KEYS.lang,'en');
+function t(k){ return(TR[lang]&&TR[lang][k]!==undefined)?TR[lang][k]:(TR.en[k]||k); }
+
+function setLang(l){
+  lang=l.toLowerCase(); save(KEYS.lang,lang);
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.trim().toLowerCase()===lang);
+  });
+  applyTranslations();
+}
+
+function applyTranslations(){
+  /* simple textContent map */
+  const map = {
+    splashTagline:'splashTagline',
+    s2HeaderTitle:'sessionInfo', s3HeaderTitle:'selectModule',
+    s4HeaderTitle:'kartSetup',   s5HeaderTitle:'tirePressures',
+    s2InfoBadge:'infoSessionBadge',
+    choiceSetupTitle:'choiceSetupTitle', choiceSetupSub:'choiceSetupSub',
+    choiceTiresTitle:'choiceTiresTitle', choiceTiresSub:'choiceTiresSub',
+    secCatEngine:'secCatEngine', lblSetupCat:'lblSetupCat',
+    sfCatDefault:'sfCatDefault', sfCatOther:'sfCatOther', lblSetupEngine:'lblSetupEngine',
+    secEngineConfig:'secEngineConfig', lblGearing:'lblGearing',
+    gearOtherPill:'gearOtherPill', lblSprocket:'lblSprocket', lblCarb:'lblCarb', lblExhaust:'lblExhaust',
+    secRear:'secRear', lblRHRear:'lblRHRear', lblRearWidth:'lblRearWidth',
+    lblAxle:'lblAxle', lblAxleLen:'lblAxleLen',
+    rhrLow:'rhrLow', rhrMid:'rhrMid', rhrHigh:'rhrHigh',
+    secFront:'secFront', lblRHFront:'lblRHFront', lblFrontWidth:'lblFrontWidth', lblCaster:'lblCaster',
+    rhfLow:'rhfLow', rhfMid:'rhfMid', rhfHigh:'rhfHigh',
+    casterStd:'casterStd', casterHalf:'casterHalf', casterFull:'casterFull', casterSpecial:'casterSpecial',
+    secFrontBar:'secFrontBar', lblFrontBar:'lblFrontBar',
+    fbStd:'fbStd', fbChrome:'fbChrome', fbBrown:'fbBrown', fbOther:'fbOther',
+    secNotes4:'secNotes4', lblComments4:'lblComments4', btnSaveSetup:'btnSaveSetup',
+    setupTabNewText:'setupTabNewText', setupTabLogText:'setupTabLogText',
+    lblSetupTotal:'lblSetupTotal', lblSetupEntries:'lblSetupEntries',
+    btnSetupExport:'btnSetupExport', btnSetupClear:'btnSetupClear',
+    scDate4:'scDate4', scDriver4:'scDriver4', scCircuit4:'scCircuit4',
+    setupClearTitle:'setupClearTitle', setupClearBody:'setupClearBody', setupEditTitle:'setupEditTitle',
+    chipLabelDate5:'chipLabelDate5', chipLabelDriver5:'chipLabelDriver5',
+    chipLabelCircuit5:'chipLabelCircuit5', chipLabelCat5:'chipLabelCat5',
+    titleColdPressure:'titleColdPressure', lblColdLocation:'lblColdLocation',
+    titleRimTemp:'titleRimTemp', titleHotPressure:'titleHotPressure',
+    titleNotes5:'titleNotes5',
+    /* ── FIXED: axis labels cold ── */
+    lblFL_cold:'axisFL', lblFR_cold:'axisFR',
+    lblRL_cold:'axisRL', lblRR_cold:'axisRR',
+    /* ── FIXED: cell labels cold ── */
+    labelColdFL:'labelFL', labelColdFR:'labelFR',
+    labelColdRL:'labelRL', labelColdRR:'labelRR',
+    /* ── FIXED: axis labels hot ── */
+    lblFL_hot:'axisFL', lblFR_hot:'axisFR',
+    lblRL_hot:'axisRL', lblRR_hot:'axisRR',
+    /* ── FIXED: cell labels hot ── */
+    labelHotFL:'labelFL', labelHotFR:'labelFR',
+    labelHotRL:'labelRL', labelHotRR:'labelRR',
+    lblTpTotalEntries:'lblTpTotalEntries',
+    btnTpExport:'btnTpExport', btnTpClear:'btnTpClear',
+    tpNewEntryBtn:'tpNewEntryBtn', tpExportBtn:'tpExportBtn',
+    tpDeleteTitle:'tpDeleteTitle', tpClearTitle:'tpClearTitle', tpClearBody:'tpClearBody',
+    tpEditTitle:'tpEditTitle',
+    errDate:'errDate', errCircuit:'errCircuit', errCategory:'errCategory',
+    errCustomCategory:'errCustomCat', errDriver:'errDriver',
+    errSession:'errSession', errSessionType:'errSessionType', errTpEntry:'errTpEntry',
+    btnSaveTp:'btnSaveTp',
+    tpTabEntryText:'tpTabEntryText', tpTabLogText:'tpTabLogText',
+  };
+  Object.entries(map).forEach(([id, key])=>{
+    const el=document.getElementById(id); if(el) el.textContent=t(key);
+  });
+
+  /* Labels with required star */
+  document.getElementById('lblDate').innerHTML      = t('dateLbl')+'<span class="required"> *</span>';
+  document.getElementById('lblCircuit').innerHTML   = t('circuitLbl')+'<span class="required"> *</span>';
+  document.getElementById('lblCategory').innerHTML  = t('categoryLbl')+'<span class="required"> *</span>';
+  document.getElementById('lblCustomCat').innerHTML = t('customCategoryLbl')+'<span class="required"> *</span>';
+  document.getElementById('lblDriver').innerHTML    = t('driverLbl')+'<span class="required"> *</span>';
+  document.getElementById('lblSessionId').innerHTML = t('lblSessionId')+'<span class="required"> *</span>';
+  document.getElementById('lblTrackCond').innerHTML = t('lblTrackCond')+'<span class="required"> *</span>';
+  document.getElementById('lblSessionType').innerHTML=t('lblSessionType')+'<span class="required"> *</span>';
+
+  /* Placeholders */
+  document.getElementById('fieldCircuit').placeholder        = t('circuitPh');
+  document.getElementById('fieldCustomCategory').placeholder = t('customCategoryPh');
+  document.getElementById('fieldDriver').placeholder         = t('driverPh');
+  document.getElementById('fieldSession').placeholder        = t('sessionIdPh');
+  document.getElementById('fieldComments5').placeholder      = t('notesPh');
+
+  /* Toggles */
+  document.getElementById('toggleDry').textContent  = t('dryLbl');
+  document.getElementById('toggleWet').textContent  = t('wetLbl');
+  document.getElementById('toggleTent').textContent = t('tentLbl');
+  document.getElementById('toggleGrid').textContent = t('gridLbl');
+  document.getElementById('sessionTypeDefault').textContent = t('sessionTypeDefault');
+  document.getElementById('catDefault').textContent         = t('categoryDefault');
+
+  /* Rim temp label (has dot span inside) */
+  document.getElementById('labelRimTemp').innerHTML =
+    `<span class="dot" style="background:var(--yellow-dark)"></span>${t('rimTempLabel')}`;
+
+  /* Mechanic screen */
+  document.getElementById('s1SectionTitle').textContent    = t('selectMechanic');
+  document.getElementById('btnAddMechanicText').textContent = t('addNewMechanic');
+  document.getElementById('editMechanicsBtn').textContent   = state.editMechanicsMode?t('doneMechanics'):t('manageMechanics');
+  document.getElementById('lblNewMechanicName').textContent = t('newMechanicName');
+  document.getElementById('newMechanicInput').placeholder   = t('newMechanicPh');
+  document.getElementById('btnSaveMechanic').textContent    = t('saveLbl');
+  document.getElementById('btnCancelMechanic').textContent  = t('cancelLbl');
+  document.getElementById('validationMsg1').textContent     = t('validationMechanic');
+  document.getElementById('btnContinueS1').textContent      = t('continueSession');
+  document.getElementById('btnContinueS2').textContent      = t('continueModule');
+  document.getElementById('s2mechLabel').textContent        = t('mechanicLbl')+': '+(state.selectedMechanic||'—');
+}
+
+/* ================================================================
+   NAVIGATION
+================================================================ */
+function goToScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+  const body=document.querySelector('#screen'+n+' .screen-body');
+  if(body) body.scrollTop=0;
+  if(n===1){ renderMechanicList(); }
+  if(n===2){ document.getElementById('s2mechLabel').textContent=t('mechanicLbl')+': '+(state.selectedMechanic||'—'); prefillSession(); }
+  if(n===3){ const s=state.session; document.getElementById('s3mechLabel').textContent=(s.driver||'—')+' · '+(s.circuit||'—'); }
+  if(n===4){ updateSetupChip(); updateSetupSubtitle(); if(state.setupActiveTab==='log') renderSetupLog(); }
+  if(n===5){ updateTpChips(); updateTpSubtitle(); suggestSessionId(); if(state.tpActiveTab==='log') renderTpLog(); }
+  applyTranslations();
+}
+
+/* ================================================================
+   SCREEN 1 — MECHANIC
+================================================================ */
+function renderMechanicList(){
+  const list=document.getElementById('mechanicList');
+  if(!state.mechanics.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">👤</div><p>${t('noMechanics')}</p></div>`;
+    return;
+  }
+  list.innerHTML=state.mechanics.map(m=>`
+    <div class="mechanic-item ${state.selectedMechanic===m?'selected':''}" onclick="selectMechanic('${escStr(m)}')">
+      <div class="mechanic-name">
+        <div class="avatar">${m.charAt(0).toUpperCase()}</div>
+        <span>${esc(m)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="delete-mech-btn" style="display:${state.editMechanicsMode?'flex':'none'};"
+                onclick="promptDeleteMechanic(event,'${escStr(m)}')">🗑</button>
+        <span class="selected-check">✔</span>
+      </div>
+    </div>`).join('');
+}
+function selectMechanic(name){ state.selectedMechanic=name; save(KEYS.lastMechanic,name); renderMechanicList(); }
+function toggleAddMechanic(open){
+  const panel=document.getElementById('addMechanicPanel');
+  if(open){ panel.classList.add('open'); document.getElementById('newMechanicInput').focus(); }
+  else    { panel.classList.remove('open'); document.getElementById('newMechanicInput').value=''; }
+}
+function saveNewMechanic(){
+  const val=document.getElementById('newMechanicInput').value.trim();
+  if(!val){ showToast(t('toastEnterName'),'error_t'); return; }
+  if(state.mechanics.includes(val)){ showToast(t('toastExists'),'error_t'); return; }
+  state.mechanics.push(val); save(KEYS.mechanics,state.mechanics);
+  state.selectedMechanic=val; save(KEYS.lastMechanic,val);
+  toggleAddMechanic(false); renderMechanicList();
+  showToast('✅ '+esc(val)+' '+t('toastSaved'));
+}
+function toggleEditMechanics(){
+  state.editMechanicsMode=!state.editMechanicsMode;
+  document.getElementById('editMechanicsBtn').textContent=state.editMechanicsMode?t('doneMechanics'):t('manageMechanics');
+  renderMechanicList();
+}
+function promptDeleteMechanic(e,name){
+  e.stopPropagation(); state.pendingDeleteMech=name;
+  document.getElementById('deleteMechBody').textContent=`Remove "${name}" from the list?`;
+  openModal('deleteMechModal');
+}
+function confirmDeleteMechanic(){
+  const name=state.pendingDeleteMech;
+  state.mechanics=state.mechanics.filter(m=>m!==name); save(KEYS.mechanics,state.mechanics);
+  if(state.selectedMechanic===name){ state.selectedMechanic=null; save(KEYS.lastMechanic,null); }
+  state.pendingDeleteMech=null; closeModal('deleteMechModal'); renderMechanicList();
+  showToast(esc(name)+' '+t('toastDeleted'),'info');
+}
+function goToScreen2(){
+  if(!state.selectedMechanic){ document.getElementById('validationMsg1').classList.add('show'); return; }
+  document.getElementById('validationMsg1').classList.remove('show'); goToScreen(2);
+}
+
+/* ================================================================
+   SCREEN 2 — SESSION
+================================================================ */
+function prefillSession(){
+  const s=state.session;
+  document.getElementById('fieldDate').value           = s.date||new Date().toISOString().slice(0,10);
+  document.getElementById('fieldCircuit').value        = s.circuit||'';
+  document.getElementById('fieldCategory').value       = s.category||'';
+  document.getElementById('fieldCustomCategory').value = s.customCategory||'';
+  document.getElementById('fieldDriver').value         = s.driver||'';
+  document.getElementById('customCatGroup').style.display = (s.category==='Other')?'block':'none';
+}
+function onCategoryChange(){
+  document.getElementById('customCatGroup').style.display =
+    document.getElementById('fieldCategory').value==='Other'?'block':'none';
+}
+function goToScreen3(){
+  const date=document.getElementById('fieldDate').value;
+  const circuit=document.getElementById('fieldCircuit').value.trim();
+  const category=document.getElementById('fieldCategory').value;
+  const customCat=document.getElementById('fieldCustomCategory').value.trim();
+  const driver=document.getElementById('fieldDriver').value.trim();
+  let ok=true;
+  const clr=id=>document.getElementById(id).classList.remove('show');
+  const shw=id=>{ document.getElementById(id).classList.add('show'); ok=false; };
+  ['errDate','errCircuit','errCategory','errCustomCategory','errDriver'].forEach(clr);
+  if(!date) shw('errDate');
+  if(!circuit) shw('errCircuit');
+  if(!category) shw('errCategory');
+  if(category==='Other'&&!customCat) shw('errCustomCategory');
+  if(!driver) shw('errDriver');
+  if(!ok) return;
+  state.session={date,circuit,category,customCategory:customCat,driver};
+  save(KEYS.session,state.session);
+  addHistory(KEYS.circuits,circuit); addHistory(KEYS.drivers,driver);
+  goToScreen(3);
+}
+
+/* ================================================================
+   AUTOCOMPLETE
+================================================================ */
+function addHistory(key,val){ let a=load(key,[]); a=[val,...a.filter(v=>v!==val)].slice(0,20); save(key,a); }
+function acFilter(type,val){
+  const km={circuit:KEYS.circuits,driver:KEYS.drivers};
+  const lm={circuit:'acCircuit',driver:'acDriver'};
+  const arr=load(km[type],[]);
+  const f=val.length===0?arr.slice(0,8):arr.filter(v=>v.toLowerCase().includes(val.toLowerCase())).slice(0,8);
+  const list=document.getElementById(lm[type]);
+  if(!f.length){ list.classList.remove('show'); return; }
+  list.innerHTML=f.map(v=>`<div class="autocomplete-item" onmousedown="acSelect('${type}','${escStr(v)}')">${esc(v)}</div>`).join('');
+  list.classList.add('show');
+}
+function acSelect(type,val){
+  const fm={circuit:'fieldCircuit',driver:'fieldDriver'};
+  const lm={circuit:'acCircuit',driver:'acDriver'};
+  document.getElementById(fm[type]).value=val;
+  document.getElementById(lm[type]).classList.remove('show');
+}
+function acBlur(type){
+  const lm={circuit:'acCircuit',driver:'acDriver'};
+  setTimeout(()=>document.getElementById(lm[type]).classList.remove('show'),200);
+}
+
+/* ================================================================
+   SCREEN 4 — SETUP
+================================================================ */
+function updateSetupChip(){
+  const s=state.session;
+  document.getElementById('chipDate4').textContent    = formatDate(s.date)||'—';
+  document.getElementById('chipDriver4').textContent  = s.driver||'—';
+  document.getElementById('chipCircuit4').textContent = s.circuit||'—';
+}
+function updateSetupSubtitle(){
+  const s=state.session;
+  document.getElementById('s4subtitle').textContent=(s.driver||'—')+' · '+(s.circuit||'—');
+}
+function switchSetupTab(tab){
+  state.setupActiveTab=tab;
+  const isNew=tab==='new';
+  document.getElementById('setupPaneNew').classList.toggle('active',isNew);
+  document.getElementById('setupPaneLog').classList.toggle('active',!isNew);
+  document.getElementById('setupTabNew').classList.toggle('active',isNew);
+  document.getElementById('setupTabLog').classList.toggle('active',!isNew);
+  if(!isNew) renderSetupLog();
+}
+function setupCatChange(val){
+  document.getElementById('scf-custom-cat').classList.toggle('show',val==='Other');
+}
+function pickPill(groupId,val,hiddenId,conditionals){
+  document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b=>b.classList.toggle('active',b.dataset.val===val));
+  const h=document.getElementById(hiddenId); if(h) h.value=val;
+  conditionals.forEach(cid=>{
+    const el=document.getElementById(cid);
+    if(el) el.classList.toggle('show',val==='Other'||val==='Special');
+  });
+}
+
+/* ── SAVE SETUP (no mandatory fields) ── */
+function saveSetupEntry(){
+  const entry={
+    id:uid(),
+    mechanic:state.selectedMechanic||'',
+    date:state.session.date, circuit:state.session.circuit,
+    driver:state.session.driver,
+    category:document.getElementById('sf-category').value,
+    customCategory:document.getElementById('sf-custom-cat').value.trim(),
+    engine:document.getElementById('sf-engine').value.trim(),
+    gearing:document.getElementById('sf-gearing').value,
+    customGearing:document.getElementById('sf-custom-gearing').value.trim(),
+    sprocketTeeth:document.getElementById('sf-sprocket').value.trim(),
+    carburetor:document.getElementById('sf-carb').value.trim(),
+    exhaust:document.getElementById('sf-exhaust').value.trim(),
+    rideHeightRear:document.getElementById('sf-rhr').value,
+    rearWidth:document.getElementById('sf-rear-width').value.trim(),
+    axle:document.getElementById('sf-axle').value.trim(),
+    axleLength:document.getElementById('sf-axle-length').value.trim(),
+    rideHeightFront:document.getElementById('sf-rhf').value,
+    frontWidth:document.getElementById('sf-fw').value,
+    caster:document.getElementById('sf-caster').value,
+    casterSpecial:document.getElementById('sf-caster-special').value.trim(),
+    frontBar:document.getElementById('sf-frontbar').value,
+    frontBarOther:document.getElementById('sf-frontbar-other').value.trim(),
+    comments:document.getElementById('sf-comments').value.trim(),
+    timestamp:new Date().toISOString(),
+  };
+  state.setupEntries.push(entry);
+  save(KEYS.setupEntries,state.setupEntries);
+  resetSetupForm();
+  updateSetupBadge();
+  showToast(t('toastSaved'),'success');
+}
+
+function resetSetupForm(){
+  ['pt-gearing','pt-rhr','pt-rhf','pt-fw','pt-caster','pt-frontbar'].forEach(id=>{
+    document.querySelectorAll(`#${id} .pill-btn`).forEach(b=>b.classList.remove('active'));
+  });
+  ['sf-gearing','sf-rhr','sf-rhf','sf-fw','sf-caster','sf-frontbar'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  ['scf-custom-cat','scf-custom-gearing','scf-caster-special','scf-frontbar-other'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.classList.remove('show');
+  });
+  ['sf-custom-cat','sf-custom-gearing','sf-sprocket','sf-carb','sf-exhaust',
+   'sf-rear-width','sf-axle','sf-axle-length','sf-caster-special','sf-frontbar-other','sf-comments'
+  ].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('sf-category').value='';
+  document.getElementById('sf-engine').value='';
+}
+function updateSetupBadge(){
+  const n=state.setupEntries.length;
+  document.getElementById('setupLogBadge').textContent=n||'';
+  document.getElementById('setupLogCount').textContent=n;
+}
+function renderSetupLog(){
+  updateSetupBadge();
+  const list=document.getElementById('setupLogList');
+  if(!state.setupEntries.length){
+    list.innerHTML=`<div class="setup-empty-state"><div class="empty-state-icon">🏎️</div>
+      <div class="empty-state-title">${t('emptySetupLog').split('<br>')[0]}</div>
+      <div class="empty-state-sub">${t('emptySetupLog').split('<br>')[1]||''}</div></div>`;
+    return;
+  }
+  list.innerHTML=state.setupEntries.map(e=>{
+    const dc=esc(displayCategory(e)||'—');
+    const dg=esc(displayGearing(e)||'—');
+    const dca=esc(displayCaster(e)||'—');
+    const dfb=esc(displayFrontBar(e)||'—');
+    return `<div class="log-entry-card">
+      <div class="log-entry-header">
+        <div class="log-entry-meta">
+          <div class="log-entry-driver">${esc(e.driver)||'—'} — ${dc}</div>
+          <div class="log-entry-info">${esc(formatDate(e.date))} · ${esc(e.circuit)} · ${esc(e.mechanic)}</div>
+        </div>
+        <div class="log-entry-actions">
+          <button class="log-action-btn" onclick="openSetupEdit('${e.id}')">✏️</button>
+          <button class="log-action-btn delete-btn" onclick="promptSetupDelete('${e.id}')">🗑️</button>
+        </div>
+      </div>
+      <div class="log-entry-body">
+        <div class="log-grid">
+          <div class="log-field"><div class="log-field-label">Engine</div><div class="log-field-value">${esc(e.engine)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Gearing</div><div class="log-field-value">${dg||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Sprocket</div><div class="log-field-value">${esc(e.sprocketTeeth)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Carb</div><div class="log-field-value">${esc(e.carburetor)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Exhaust</div><div class="log-field-value">${esc(e.exhaust)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">RH Rear</div><div class="log-field-value">${esc(e.rideHeightRear)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Rear W</div><div class="log-field-value">${e.rearWidth?e.rearWidth+' cm':'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Axle</div><div class="log-field-value">${esc(e.axle)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Axle L</div><div class="log-field-value">${e.axleLength?e.axleLength+' cm':'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">RH Front</div><div class="log-field-value">${esc(e.rideHeightFront)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Front W</div><div class="log-field-value">${esc(e.frontWidth)||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Caster</div><div class="log-field-value">${dca||'—'}</div></div>
+          <div class="log-field"><div class="log-field-label">Front Bar</div><div class="log-field-value">${dfb||'—'}</div></div>
+          ${e.comments?`<div class="log-field log-field-full"><div class="log-field-label">Notes</div><div class="log-field-value" style="white-space:pre-wrap;">${esc(e.comments)}</div></div>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function promptSetupDelete(id){
+  state.pendingSetupDeleteId=id;
+  const e=state.setupEntries.find(x=>x.id===id);
+  document.getElementById('setupDeleteBody').textContent=`Delete entry for ${e?e.driver:'?'} — ${e?e.circuit:'?'}?`;
+  openModal('setupDeleteModal');
+}
+function confirmSetupDelete(){
+  state.setupEntries=state.setupEntries.filter(e=>e.id!==state.pendingSetupDeleteId);
+  save(KEYS.setupEntries,state.setupEntries);
+  state.pendingSetupDeleteId=null; closeModal('setupDeleteModal'); renderSetupLog();
+  showToast(t('toastDeleted'),'info');
+}
+function openSetupClearAll(){ openModal('setupClearModal'); }
+function confirmSetupClearAll(){
+  state.setupEntries=[]; save(KEYS.setupEntries,state.setupEntries);
+  closeModal('setupClearModal'); renderSetupLog(); showToast(t('toastCleared'),'info');
+}
+function openSetupEdit(id){
+  const e=state.setupEntries.find(x=>x.id===id); if(!e) return;
+  state.pendingSetupEditId=id;
+  document.getElementById('setupEditTitle').textContent=t('setupEditTitle');
+  const pillRowHTML=(gid,vals,hid,cur)=>`
+    <div class="pill-toggle" id="${gid}" style="flex-wrap:wrap;gap:5px;">
+      ${vals.map(v=>`<button class="pill-btn${cur===v?' active':''}" data-val="${v}"
+        onclick="editPickPill('${gid}','${v}','${hid}',[])" style="padding:6px 10px;font-size:12px;">${v}</button>`).join('')}
+    </div><input type="hidden" id="${hid}" value="${cur||''}">`;
+  document.getElementById('setupEditForm').innerHTML=`
+    <div class="edit-section">
+      <div class="edit-section-title">⚙️ Category & Engine</div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="ef-category" onchange="editSetupCatChange(this.value)" style="font-size:14px;padding:10px;">
+          <option value="">— Select —</option>
+          ${['Mini','Junior','Senior','DD2'].map(v=>`<option value="${v}"${e.category===v?' selected':''}>${v}</option>`).join('')}
+          <option value="Other"${e.category==='Other'?' selected':''}>Other…</option>
+        </select>
+        <div class="conditional-field${e.category==='Other'?' show':''}" id="ecf-custom-cat">
+          <input class="form-input" id="ef-custom-cat" value="${esc(e.customCategory||'')}" placeholder="Custom category…" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Engine</label>
+        <input class="form-input" id="ef-engine" value="${esc(e.engine||'')}" placeholder="e.g. IAME X30">
+      </div>
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">🔧 Engine Config</div>
+      <div class="form-group">
+        <label class="form-label">Gearing</label>
+        ${pillRowHTML('ept-gearing',['11','12','13','Other'],'ef-gearing',e.gearing)}
+        <div class="conditional-field${e.gearing==='Other'?' show':''}" id="ecf-custom-gearing">
+          <input class="form-input" id="ef-custom-gearing" value="${esc(e.customGearing||'')}" type="number" placeholder="Value…" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Sprocket</label>
+        <input class="form-input" id="ef-sprocket" value="${esc(e.sprocketTeeth||'')}" type="number" placeholder="e.g. 76"></div>
+      <div class="form-group"><label class="form-label">Carburetor</label>
+        <input class="form-input" id="ef-carb" value="${esc(e.carburetor||'')}" type="text" placeholder="e.g. A4"></div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Exhaust</label>
+        <input class="form-input" id="ef-exhaust" value="${esc(e.exhaust||'')}" type="text" placeholder="e.g. DRT 15"></div>
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">🏎️ Rear Setup</div>
+      <div class="form-group"><label class="form-label">Ride Height Rear</label>
+        ${pillRowHTML('ept-rhr',['Low','Middle','High'],'ef-rhr',e.rideHeightRear)}</div>
+      <div class="form-group"><label class="form-label">Rear Width (cm)</label>
+        <input class="form-input" id="ef-rear-width" value="${esc(e.rearWidth||'')}" type="number" step="0.5" min="0"></div>
+      <div class="form-group"><label class="form-label">Axle</label>
+        <input class="form-input" id="ef-axle" value="${esc(e.axle||'')}" type="text"></div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Axle Length (cm)</label>
+        <input class="form-input" id="ef-axle-length" value="${esc(e.axleLength||'')}" type="number" step="0.5" min="0"></div>
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">🏎️ Front Setup</div>
+      <div class="form-group"><label class="form-label">Ride Height Front</label>
+        ${pillRowHTML('ept-rhf',['Low','Middle','High'],'ef-rhf',e.rideHeightFront)}</div>
+      <div class="form-group"><label class="form-label">Front Width</label>
+        ${pillRowHTML('ept-fw',['1','2','3','4','5','6'],'ef-fw',e.frontWidth)}</div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Caster</label>
+        ${pillRowHTML('ept-caster',['Standard','Half','Full','Special'],'ef-caster',e.caster)}
+        <div class="conditional-field${e.caster==='Special'?' show':''}" id="ecf-caster-special">
+          <input class="form-input" id="ef-caster-special" value="${esc(e.casterSpecial||'')}" type="text" placeholder="Describe…" style="margin-top:6px;">
+        </div>
+      </div>
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">🛡️ Front Bar</div>
+      <div class="form-group" style="margin-bottom:0">
+        ${pillRowHTML('ept-frontbar',['Standard','Chrome','Brown','Other'],'ef-frontbar',e.frontBar)}
+        <div class="conditional-field${e.frontBar==='Other'?' show':''}" id="ecf-frontbar-other">
+          <input class="form-input" id="ef-frontbar-other" value="${esc(e.frontBarOther||'')}" type="text" placeholder="Describe…" style="margin-top:6px;">
+        </div>
+      </div>
+    </div>
+    <div class="edit-section" style="margin-bottom:0">
+      <div class="edit-section-title">📝 Notes</div>
+      <textarea class="form-input" id="ef-comments" rows="3" style="resize:none;">${esc(e.comments||'')}</textarea>
+    </div>`;
+  openModal('setupEditModal');
+}
+function editSetupCatChange(v){
+  const el=document.getElementById('ecf-custom-cat'); if(el) el.classList.toggle('show',v==='Other');
+}
+function editPickPill(gid,val,hid,conditionals){
+  document.querySelectorAll(`#${gid} .pill-btn`).forEach(b=>b.classList.toggle('active',b.dataset.val===val));
+  const h=document.getElementById(hid); if(h) h.value=val;
+  conditionals.forEach(cid=>{ const el=document.getElementById(cid); if(el) el.classList.toggle('show',val==='Other'||val==='Special'); });
+}
+function doSaveSetupEdit(){
+  const d={
+    category:document.getElementById('ef-category').value,
+    customCategory:document.getElementById('ef-custom-cat')?.value.trim()||'',
+    engine:document.getElementById('ef-engine').value.trim(),
+    gearing:document.getElementById('ef-gearing').value,
+    customGearing:document.getElementById('ef-custom-gearing')?.value.trim()||'',
+    sprocketTeeth:document.getElementById('ef-sprocket')?.value.trim()||'',
+    carburetor:document.getElementById('ef-carb').value.trim(),
+    exhaust:document.getElementById('ef-exhaust').value.trim(),
+    rideHeightRear:document.getElementById('ef-rhr').value,
+    rearWidth:document.getElementById('ef-rear-width').value.trim(),
+    axle:document.getElementById('ef-axle').value.trim(),
+    axleLength:document.getElementById('ef-axle-length').value.trim(),
+    rideHeightFront:document.getElementById('ef-rhf').value,
+    frontWidth:document.getElementById('ef-fw').value,
+    caster:document.getElementById('ef-caster').value,
+    casterSpecial:document.getElementById('ef-caster-special')?.value.trim()||'',
+    frontBar:document.getElementById('ef-frontbar').value,
+    frontBarOther:document.getElementById('ef-frontbar-other')?.value.trim()||'',
+    comments:document.getElementById('ef-comments').value.trim(),
+  };
+  const idx=state.setupEntries.findIndex(e=>e.id===state.pendingSetupEditId);
+  if(idx===-1) return;
+  state.setupEntries[idx]={...state.setupEntries[idx],...d};
+  save(KEYS.setupEntries,state.setupEntries);
+  state.pendingSetupEditId=null; closeModal('setupEditModal'); renderSetupLog();
+  showToast(t('toastUpdated'),'success');
+}
+function exportSetupXlsx(){
+  if(!state.setupEntries.length){ showToast(t('toastNoExport'),'error_t'); return; }
+  const headers=['Mechanic','Date','Circuit','Driver','Category','Custom Category',
+    'Engine','Gearing','Custom Gearing','Sprocket Teeth','Carburetor','Exhaust',
+    'Ride Height Rear','Rear Width (cm)','Axle','Axle Length (cm)',
+    'Ride Height Front','Front Width (Rings)','Caster','Caster Special',
+    'Front Bar','Front Bar Other','Comments','Timestamp'];
+  const rows=state.setupEntries.map(e=>[
+    e.mechanic||'',formatDate(e.date),e.circuit||'',e.driver||'',
+    e.category||'',e.customCategory||'',
+    e.engine||'',e.gearing||'',e.customGearing||'',e.sprocketTeeth||'',
+    e.carburetor||'',e.exhaust||'',
+    e.rideHeightRear||'',e.rearWidth||'',e.axle||'',e.axleLength||'',
+    e.rideHeightFront||'',e.frontWidth||'',
+    e.caster||'',e.casterSpecial||'',
+    e.frontBar||'',e.frontBarOther||'',
+    e.comments||'',e.timestamp||''
+  ]);
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=headers.map(h=>({wch:Math.max(h.length+2,14)}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Kart Setup');
+  const s=state.session;
+  XLSX.writeFile(wb,`DRT_KartSetup_${(s.circuit||'export').replace(/\s+/g,'_')}_${s.date||new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast(t('toastExported'),'success');
+}
+
+/* ================================================================
+   SCREEN 5 — TIRE PRESSURES
+================================================================ */
+function updateTpChips(){
+  const s=state.session;
+  const catDisp=s.category==='Other'?(s.customCategory||'Other'):s.category;
+  document.getElementById('chipDate5').textContent    = formatDate(s.date)||'—';
+  document.getElementById('chipDriver5').textContent  = s.driver||'—';
+  document.getElementById('chipCircuit5').textContent = s.circuit||'—';
+  document.getElementById('chipCat5').textContent     = catDisp||'—';
+}
+function updateTpSubtitle(){
+  const s=state.session;
+  document.getElementById('s5subtitle').textContent=(s.driver||'—')+' · '+(s.circuit||'—');
+}
+function setTrackCondition(cond){
+  state.trackCondition=cond; save(KEYS.lastTrackCond,cond);
+  document.getElementById('toggleDry').classList.toggle('active',cond==='Dry');
+  document.getElementById('toggleWet').classList.toggle('active',cond==='Wet');
+}
+function setColdLocation(loc){
+  state.coldLocation=loc; save(KEYS.lastColdLocation,loc);
+  document.getElementById('toggleTent').classList.toggle('active',loc==='Tent');
+  document.getElementById('toggleGrid').classList.toggle('active',loc==='Grid');
+}
+function suggestSessionId(){
+  if(!state.tpEntries.length){ document.getElementById('fieldSession').value='1'; return; }
+  const last=state.tpEntries[state.tpEntries.length-1].session||'';
+  const num=parseInt(last);
+  document.getElementById('fieldSession').value=!isNaN(num)?String(num+1):last+'_2';
+}
+function switchTpTab(tab){
+  state.tpActiveTab=tab;
+  const isEntry=tab==='entry';
+  document.getElementById('tpEntryPanel').style.display   = isEntry?'block':'none';
+  document.getElementById('tpLogPanel').style.display     = isEntry?'none':'block';
+  document.getElementById('tpEntryActions').style.display = isEntry?'flex':'none';
+  document.getElementById('tpLogActions').style.display   = isEntry?'none':'flex';
+  document.getElementById('tpTabEntry').classList.toggle('active',isEntry);
+  document.getElementById('tpTabLog').classList.toggle('active',!isEntry);
+  if(!isEntry) renderTpLog();
+}
+function updateTpBadge(){
+  const n=state.tpEntries.length;
+  const badge=document.getElementById('tpLogBadge'); if(badge) badge.textContent=n||'';
+  const ec=document.getElementById('tpExportCount'); if(ec) ec.textContent=n;
+}
+function saveTpEntry(){
+  const session=document.getElementById('fieldSession').value.trim();
+  const sessionType=document.getElementById('fieldSessionType').value;
+  let valid=true;
+  document.getElementById('errTpEntry').classList.remove('show');
+  document.getElementById('errSession').classList.remove('show');
+  document.getElementById('errSessionType').classList.remove('show');
+  if(!session)     { document.getElementById('errSession').classList.add('show');     valid=false; }
+  if(!sessionType) { document.getElementById('errSessionType').classList.add('show'); valid=false; }
+  if(!valid)       { document.getElementById('errTpEntry').classList.add('show'); return; }
+  const catDisplay=state.session.category==='Other'?state.session.customCategory:state.session.category;
+  const entry={
+    id:uid(), mechanic:state.selectedMechanic||'',
+    date:state.session.date, circuit:state.session.circuit,
+    category:catDisplay, driver:state.session.driver,
+    session, trackConditions:state.trackCondition, sessionType,
+    coldLocation:state.coldLocation,
+    coldFL:document.getElementById('pColdFL').value,
+    coldFR:document.getElementById('pColdFR').value,
+    coldRL:document.getElementById('pColdRL').value,
+    coldRR:document.getElementById('pColdRR').value,
+    tempRim:document.getElementById('tRim').value,
+    hotFL:document.getElementById('pHotFL').value,
+    hotFR:document.getElementById('pHotFR').value,
+    hotRL:document.getElementById('pHotRL').value,
+    hotRR:document.getElementById('pHotRR').value,
+    comments:document.getElementById('fieldComments5').value.trim(),
+    timestamp:new Date().toISOString(),
+  };
+  state.tpEntries.push(entry); save(KEYS.tpEntries,state.tpEntries);
+  resetTpForm(session,sessionType); updateTpBadge();
+  showToast(t('toastSaved'),'success');
+}
+function resetTpForm(lastSession,lastType){
+  const nextNum=parseInt(lastSession);
+  document.getElementById('fieldSession').value=!isNaN(nextNum)?String(nextNum+1):lastSession+'_2';
+  document.getElementById('fieldSessionType').value=lastType||'';
+  ['pColdFL','pColdFR','pColdRL','pColdRR','tRim','pHotFL','pHotFR','pHotRL','pHotRR','fieldComments5']
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+}
+function renderTpLog(){
+  updateTpBadge();
+  const list=document.getElementById('tpLogList');
+  if(!state.tpEntries.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>${t('emptyTpLog')}</p></div>`;
+    return;
+  }
+  list.innerHTML=state.tpEntries.map(e=>`
+    <div class="log-item">
+      <div class="log-item-header">
+        <div>
+          <div class="log-item-title">${esc(e.session)} — ${esc(e.sessionType)}</div>
+          <div class="log-item-sub">${esc(formatDate(e.date))} · ${esc(e.circuit)} · ${esc(e.driver)} · ${esc(e.mechanic)}</div>
+        </div>
+      </div>
+      <div class="log-item-body">
+        <div class="log-grid-tp">
+          <div class="log-field"><div class="lf-label">${t('logColdLocation')}</div><div class="lf-val">${esc(e.coldLocation)||'—'}</div></div>
+          <div class="log-field"><div class="lf-label">${t('logRimTemp')}</div><div class="lf-val">${e.tempRim?e.tempRim+' °C':'—'}</div></div>
+          <div class="log-field"><div class="lf-label">${t('logColdPressures')} ${t('labelFL')}/${t('labelFR')}</div><div class="lf-val">${fmtBar(e.coldFL)} / ${fmtBar(e.coldFR)}</div></div>
+          <div class="log-field"><div class="lf-label">${t('logColdPressures')} ${t('labelRL')}/${t('labelRR')}</div><div class="lf-val">${fmtBar(e.coldRL)} / ${fmtBar(e.coldRR)}</div></div>
+          <div class="log-field"><div class="lf-label">${t('logHotPressures')} ${t('labelFL')}/${t('labelFR')}</div><div class="lf-val">${fmtBar(e.hotFL)} / ${fmtBar(e.hotFR)}</div></div>
+          <div class="log-field"><div class="lf-label">${t('logHotPressures')} ${t('labelRL')}/${t('labelRR')}</div><div class="lf-val">${fmtBar(e.hotRL)} / ${fmtBar(e.hotRR)}</div></div>
+          ${e.comments?`<div class="log-field full"><div class="lf-label">${t('logComments')}</div><div class="lf-val" style="white-space:pre-wrap;">${esc(e.comments)}</div></div>`:''}
+        </div>
+      </div>
+      <div class="log-item-actions">
+        <button class="btn btn-outline btn-sm" onclick="openTpEditModal('${e.id}')">${t('editBtn')}</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:var(--danger);border:1px solid #fca5a5;"
+                onclick="openTpDeleteModal('${e.id}','${escStr(e.session)}')">${t('deleteBtn')}</button>
+      </div>
+    </div>`).join('');
+}
+function openTpDeleteModal(id,sessionLabel){
+  state.pendingTpDeleteId=id;
+  document.getElementById('tpDeleteTitle').textContent=t('tpDeleteTitle');
+  document.getElementById('tpDeleteBody').innerHTML=`Delete entry for <strong>Session: ${esc(sessionLabel)}</strong>? Cannot be undone.`;
+  openModal('tpDeleteModal');
+}
+function confirmTpDelete(){
+  state.tpEntries=state.tpEntries.filter(e=>e.id!==state.pendingTpDeleteId);
+  save(KEYS.tpEntries,state.tpEntries); state.pendingTpDeleteId=null;
+  closeModal('tpDeleteModal'); renderTpLog(); showToast(t('toastDeleted'),'info');
+}
+function tpClearAll(){ openModal('tpClearModal'); }
+function confirmTpClearAll(){
+  state.tpEntries=[]; save(KEYS.tpEntries,state.tpEntries);
+  closeModal('tpClearModal'); renderTpLog(); showToast(t('toastCleared'),'info');
+}
+function openTpEditModal(id){
+  const e=state.tpEntries.find(x=>x.id===id); if(!e) return;
+  state.pendingTpEditId=id;
+  window._editCondition=e.trackConditions;
+  window._editColdLoc=e.coldLocation||'Tent';
+  document.getElementById('tpEditTitle').textContent=t('tpEditTitle');
+  document.getElementById('tpEditFormContent').innerHTML=`
+    <div class="form-group full">
+      <label class="form-label">${t('editSessionId')}</label>
+      <input type="text" id="editSession" class="form-control" value="${esc(e.session)}" />
+    </div>
+    <div class="form-group full">
+      <label class="form-label">${t('editTrackCond')}</label>
+      <div class="toggle-group">
+        <button class="toggle-option${e.trackConditions==='Dry'?' active':''}" id="etDry" onclick="setEditCond('Dry')">${t('dryLbl')}</button>
+        <button class="toggle-option wet${e.trackConditions==='Wet'?' active':''}" id="etWet" onclick="setEditCond('Wet')">${t('wetLbl')}</button>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label class="form-label">${t('editSessionType')}</label>
+      <select id="editSessionType" class="form-control">
+        <option value="Practice" ${e.sessionType==='Practice'?'selected':''}>Practice</option>
+        <option value="Quali"    ${e.sessionType==='Quali'?'selected':''}>Qualifying</option>
+        <option value="Heats"    ${e.sessionType==='Heats'?'selected':''}>Heats</option>
+        <option value="Superheat"${e.sessionType==='Superheat'?'selected':''}>Superheat</option>
+        <option value="Final"    ${e.sessionType==='Final'?'selected':''}>Final</option>
+      </select>
+    </div>
+    <div class="form-group full">
+      <label class="form-label">${t('editColdLocation')}</label>
+      <div class="toggle-group">
+        <button class="toggle-option${(e.coldLocation||'Tent')==='Tent'?' active':''}" id="etTent" onclick="setEditColdLoc('Tent')">${t('tentLbl')}</button>
+        <button class="toggle-option grid-opt${(e.coldLocation||'Tent')==='Grid'?' active':''}" id="etGrid" onclick="setEditColdLoc('Grid')">${t('gridLbl')}</button>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">${t('editColdFL')}</label>
+      <input type="number" id="eColdFL" class="form-control" value="${esc(e.coldFL||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group"><label class="form-label">${t('editColdFR')}</label>
+      <input type="number" id="eColdFR" class="form-control" value="${esc(e.coldFR||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group"><label class="form-label">${t('editColdRL')}</label>
+      <input type="number" id="eColdRL" class="form-control" value="${esc(e.coldRL||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group"><label class="form-label">${t('editColdRR')}</label>
+      <input type="number" id="eColdRR" class="form-control" value="${esc(e.coldRR||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group full"><label class="form-label">${t('editRimTemp')}</label>
+      <input type="number" id="eRim" class="form-control" value="${esc(e.tempRim||'')}" step="0.1" inputmode="decimal" placeholder="0" /></div>
+    <div class="form-group"><label class="form-label">${t('editHotFL')}</label>
+      <input type="number" id="eHotFL" class="form-control" value="${esc(e.hotFL||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group"><label class="form-label">${t('editHotFR')}</label>
+      <input type="number" id="eHotFR" class="form-control" value="${esc(e.hotFR||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group"><label class="form-label">${t('editHotRL')}</label>
+      <input type="number" id="eHotRL" class="form-control" value="${esc(e.hotRL||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group"><label class="form-label">${t('editHotRR')}</label>
+      <input type="number" id="eHotRR" class="form-control" value="${esc(e.hotRR||'')}" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+    <div class="form-group full"><label class="form-label">${t('editComments')}</label>
+      <textarea id="eComments" class="form-control" rows="2" style="resize:none;">${esc(e.comments||'')}</textarea></div>`;
+  openModal('tpEditModal');
+}
+function setEditCond(c){
+  window._editCondition=c;
+  document.getElementById('etDry').classList.toggle('active',c==='Dry');
+  document.getElementById('etWet').classList.toggle('active',c==='Wet');
+}
+function setEditColdLoc(l){
+  window._editColdLoc=l;
+  document.getElementById('etTent').classList.toggle('active',l==='Tent');
+  document.getElementById('etGrid').classList.toggle('active',l==='Grid');
+}
+function saveTpEdit(){
+  const idx=state.tpEntries.findIndex(e=>e.id===state.pendingTpEditId);
+  if(idx===-1){ closeModal('tpEditModal'); return; }
+  state.tpEntries[idx]={
+    ...state.tpEntries[idx],
+    session:document.getElementById('editSession').value.trim()||state.tpEntries[idx].session,
+    trackConditions:window._editCondition||state.tpEntries[idx].trackConditions,
+    sessionType:document.getElementById('editSessionType').value,
+    coldLocation:window._editColdLoc||state.tpEntries[idx].coldLocation,
+    coldFL:document.getElementById('eColdFL').value,
+    coldFR:document.getElementById('eColdFR').value,
+    coldRL:document.getElementById('eColdRL').value,
+    coldRR:document.getElementById('eColdRR').value,
+    tempRim:document.getElementById('eRim').value,
+    hotFL:document.getElementById('eHotFL').value,
+    hotFR:document.getElementById('eHotFR').value,
+    hotRL:document.getElementById('eHotRL').value,
+    hotRR:document.getElementById('eHotRR').value,
+    comments:document.getElementById('eComments').value.trim(),
+  };
+  save(KEYS.tpEntries,state.tpEntries);
+  closeModal('tpEditModal'); renderTpLog(); showToast(t('toastUpdated'),'success');
+}
+function exportTpExcel(){
+  if(!state.tpEntries.length){ showToast(t('toastNoExport'),'error_t'); return; }
+  const headers=['Mechanic','Date','Circuit','Category','Driver',
+    'Session','Track Conditions','Type of Session','Cold Measured At',
+    'Cold FL (bar)','Cold FR (bar)','Cold RL (bar)','Cold RR (bar)',
+    'Rim Temperature (°C)',
+    'Hot FL (bar)','Hot FR (bar)','Hot RL (bar)','Hot RR (bar)',
+    'Comments','Timestamp'];
+  const pf=v=>(v!==''&&v!==undefined&&v!==null)?parseFloat(v):'';
+  const rows=state.tpEntries.map(e=>[
+    e.mechanic||'',formatDate(e.date),e.circuit||'',e.category||'',e.driver||'',
+    e.session||'',e.trackConditions||'',e.sessionType||'',e.coldLocation||'Tent',
+    pf(e.coldFL),pf(e.coldFR),pf(e.coldRL),pf(e.coldRR),
+    pf(e.tempRim),
+    pf(e.hotFL),pf(e.hotFR),pf(e.hotRL),pf(e.hotRR),
+    e.comments||'',e.timestamp||''
+  ]);
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=[{wch:18},{wch:12},{wch:18},{wch:10},{wch:20},
+    {wch:12},{wch:16},{wch:14},{wch:16},
+    {wch:14},{wch:14},{wch:14},{wch:14},{wch:18},
+    {wch:14},{wch:14},{wch:14},{wch:14},{wch:40},{wch:22}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Tire Pressures');
+  const s=state.session;
+  XLSX.writeFile(wb,`DRT_Tirepressures_${(s.circuit||'export').replace(/\s+/g,'_')}_${s.date||new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast(t('toastExported'),'success');
+}
+
+/* ================================================================
+   PREVENT DOUBLE-TAP ZOOM
+================================================================ */
+let lastTap=0;
+document.addEventListener('touchend',function(e){
+  const now=Date.now(); if(now-lastTap<300) e.preventDefault(); lastTap=now;
+},{passive:false});
+
+/* ================================================================
+   INIT
+================================================================ */
+function init(){
+  state.mechanics       =load(KEYS.mechanics,[]);
+  state.selectedMechanic=load(KEYS.lastMechanic,null);
+  state.tpEntries       =load(KEYS.tpEntries,[]);
+  state.setupEntries    =load(KEYS.setupEntries,[]);
+  state.session         =load(KEYS.session,{date:'',circuit:'',category:'',customCategory:'',driver:''});
+  state.trackCondition  =load(KEYS.lastTrackCond,'Dry');
+  state.coldLocation    =load(KEYS.lastColdLocation,'Tent');
+  if(!state.session.date) state.session.date=new Date().toISOString().slice(0,10);
+  setTrackCondition(state.trackCondition);
+  setColdLocation(state.coldLocation);
+  updateTpBadge();
+  updateSetupBadge();
+  goToScreen(1);
+  setLang(lang);
+}
+init();
+</script>
+</body>
+</html>
